@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#06080e" />
+  <meta name="description" content="Step 5 → Deep Dive Low Level Design (LLD)" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Outfit:wght@500;600;700;800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../assets/site.css" />
+  <title>Step 5 → Deep Dive Low Level Design (LLD) — System Design</title>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand-link" href="../../index.html">
+        <span class="brand-logo-icon" aria-hidden="true"></span>
+        <span class="brand-text">
+          <span class="brand-title">System Design</span>
+          <span class="brand-tagline">Scale · HLD · Tradeoffs</span>
+        </span>
+      </a>
+      <nav class="desktop-nav" aria-label="Main Navigation">
+        <ul class="nav-links">
+          <li><a class="nav-link active" href="../../tracks/01-ecommerce/index.html" title="01-Ecommerce">T1</a></li><li><a class="nav-link" href="../../tracks/02-social-media/index.html" title="02-Social-Media">T2</a></li><li><a class="nav-link" href="../../tracks/03-search-engines/index.html" title="03-Search-Engines">T3</a></li><li><a class="nav-link" href="../../tracks/04-streaming-services/index.html" title="04-Streaming-Services">T4</a></li><li><a class="nav-link" href="../../tracks/05-on-demand-services/index.html" title="05-On-Demand-Services">T5</a></li><li><a class="nav-link" href="../../tracks/06-cloud-storage/index.html" title="06-Cloud-Storage">T6</a></li><li><a class="nav-link" href="../../tracks/07-communication-platforms/index.html" title="07-Communication-Platforms">T7</a></li><li><a class="nav-link" href="../../tracks/08-content-platforms/index.html" title="08-Content-Platforms">T8</a></li><li><a class="nav-link" href="../../tracks/09-financial-services/index.html" title="09-Financial-Services">T9</a></li><li><a class="nav-link" href="../../tracks/10-gaming-platforms/index.html" title="10-Gaming-Platforms">T10</a></li><li><a class="nav-link" href="../../tracks/11-booking-reservation/index.html" title="11-Booking-Reservation">T11</a></li><li><a class="nav-link" href="../../tracks/12-analytics-monitoring/index.html" title="12-Analytics-Monitoring">T12</a></li><li><a class="nav-link" href="../../tracks/overview/index.html" title="Overview">T13</a></li>
+          <li><a class="nav-link" href="../../guide.html">Guide</a></li>
+        </ul>
+      </nav>
+      <div class="header-actions">
+        <button class="search-trigger-btn" type="button" data-open-search aria-label="Search notes">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <span class="search-label">Search</span>
+          <kbd class="search-kbd">Ctrl K</kbd>
+        </button>
+        <button id="mobile-nav-toggle" class="mobile-nav-toggle" type="button" aria-label="Open menu" aria-expanded="false">
+          <span class="hamburger-line"></span><span class="hamburger-line"></span><span class="hamburger-line"></span>
+        </button>
+      </div>
+    </div>
+  </header>
+  <div id="mobile-nav-backdrop" class="mobile-nav-backdrop" hidden></div>
+  <nav id="mobile-nav-panel" class="mobile-nav-panel" hidden>
+    <div class="mobile-nav-header">
+      <span>Navigate</span>
+      <button id="mobile-nav-close" class="mobile-nav-close" type="button" aria-label="Close menu">✕</button>
+    </div>
+    <ul class="mobile-nav-links">
+      <li><a class="mobile-nav-link" href="../../index.html">Home</a></li>
+      <li><a class="mobile-nav-link active" href="../../tracks/01-ecommerce/index.html">01-Ecommerce</a></li><li><a class="mobile-nav-link" href="../../tracks/02-social-media/index.html">02-Social-Media</a></li><li><a class="mobile-nav-link" href="../../tracks/03-search-engines/index.html">03-Search-Engines</a></li><li><a class="mobile-nav-link" href="../../tracks/04-streaming-services/index.html">04-Streaming-Services</a></li><li><a class="mobile-nav-link" href="../../tracks/05-on-demand-services/index.html">05-On-Demand-Services</a></li><li><a class="mobile-nav-link" href="../../tracks/06-cloud-storage/index.html">06-Cloud-Storage</a></li><li><a class="mobile-nav-link" href="../../tracks/07-communication-platforms/index.html">07-Communication-Platforms</a></li><li><a class="mobile-nav-link" href="../../tracks/08-content-platforms/index.html">08-Content-Platforms</a></li><li><a class="mobile-nav-link" href="../../tracks/09-financial-services/index.html">09-Financial-Services</a></li><li><a class="mobile-nav-link" href="../../tracks/10-gaming-platforms/index.html">10-Gaming-Platforms</a></li><li><a class="mobile-nav-link" href="../../tracks/11-booking-reservation/index.html">11-Booking-Reservation</a></li><li><a class="mobile-nav-link" href="../../tracks/12-analytics-monitoring/index.html">12-Analytics-Monitoring</a></li><li><a class="mobile-nav-link" href="../../tracks/overview/index.html">Overview</a></li>
+      <li><a class="mobile-nav-link" href="../../guide.html">Guide</a></li>
+    </ul>
+  </nav>
+  <main class="wrap">
+    <p class="breadcrumb-nav"><a href="../../index.html">Home</a> / <a href="../../tracks/01-ecommerce/index.html">01-Ecommerce</a> / <span>Step 5 → Deep Dive Low Level Design (LLD)</span></p>
+        <article class="prose"><h1 id="step-5-deep-dive-low-level-design-lld">Step 5 → Deep Dive Low Level Design (LLD)</h1>
+<h2 id="goal">Goal</h2>
+<p>Show implementation-level thinking for B2B E-commerce Platform</p>
+<h2 id="api-design">API Design</h2>
+<h3 id="rest-api-endpoints">REST API Endpoints</h3>
+<h4 id="company-service-api">Company Service API</h4>
+<pre><code>POST   /api/v1/companies/register
+POST   /api/v1/companies/{companyId}/verify
+GET    /api/v1/companies/{companyId}
+PUT    /api/v1/companies/{companyId}
+POST   /api/v1/companies/{companyId}/users
+GET    /api/v1/companies/{companyId}/users
+PUT    /api/v1/companies/{companyId}/users/{userId}/role
+DELETE /api/v1/companies/{companyId}/users/{userId}
+PUT    /api/v1/companies/{companyId}/credit-limit</code></pre>
+<h4 id="product-service-api">Product Service API</h4>
+<pre><code>GET    /api/v1/products
+GET    /api/v1/products/{productId}
+POST   /api/v1/products                    // Supplier only
+PUT    /api/v1/products/{productId}
+POST   /api/v1/products/bulk-upload        // CSV/Excel upload
+GET    /api/v1/products/{productId}/specs
+PUT    /api/v1/products/{productId}/specs
+POST   /api/v1/products/{productId}/documents</code></pre>
+<h4 id="rfq-service-api">RFQ Service API</h4>
+<pre><code>POST   /api/v1/rfqs
+GET    /api/v1/rfqs/{rfqId}
+GET    /api/v1/companies/{companyId}/rfqs
+POST   /api/v1/rfqs/{rfqId}/broadcast
+PUT    /api/v1/rfqs/{rfqId}/close</code></pre>
+<h4 id="quote-service-api">Quote Service API</h4>
+<pre><code>POST   /api/v1/quotes
+GET    /api/v1/quotes/{quoteId}
+GET    /api/v1/rfqs/{rfqId}/quotes
+POST   /api/v1/quotes/{quoteId}/negotiate
+POST   /api/v1/quotes/{quoteId}/accept
+POST   /api/v1/quotes/{quoteId}/reject</code></pre>
+<h4 id="order-service-api">Order Service API</h4>
+<pre><code>POST   /api/v1/orders
+GET    /api/v1/orders/{orderId}
+GET    /api/v1/companies/{companyId}/orders
+PUT    /api/v1/orders/{orderId}/split-shipment
+GET    /api/v1/orders/{orderId}/po-document</code></pre>
+<h4 id="invoice-service-api">Invoice Service API</h4>
+<pre><code>POST   /api/v1/invoices
+GET    /api/v1/invoices/{invoiceId}
+GET    /api/v1/invoices/{invoiceId}/pdf
+PUT    /api/v1/invoices/{invoiceId}/payment-status
+POST   /api/v1/invoices/{invoiceId}/credit-note</code></pre>
+<h3 id="sample-request-response">Sample Request/Response</h3>
+<h4 id="post-api-v1-rfqs">POST /api/v1/rfqs</h4>
+<p><strong>Request:</strong></p>
+<pre><code>{
+  &quot;companyId&quot;: &quot;comp_123&quot;,
+  &quot;userId&quot;: &quot;user_456&quot;,
+  &quot;title&quot;: &quot;Request for 10,000 units of Steel Pipes&quot;,
+  &quot;description&quot;: &quot;Need 10,000 units of stainless steel pipes for construction project&quot;,
+  &quot;category&quot;: &quot;industrial_materials&quot;,
+  &quot;specifications&quot;: {
+    &quot;material&quot;: &quot;Stainless Steel 304&quot;,
+    &quot;diameter&quot;: &quot;2 inches&quot;,
+    &quot;length&quot;: &quot;10 feet&quot;,
+    &quot;thickness&quot;: &quot;2mm&quot;,
+    &quot;certification&quot;: &quot;ISO 9001&quot;
+  },
+  &quot;quantity&quot;: 10000,
+  &quot;unit&quot;: &quot;pieces&quot;,
+  &quot;targetPrice&quot;: 25.50,
+  &quot;currency&quot;: &quot;USD&quot;,
+  &quot;deliveryLocation&quot;: {
+    &quot;city&quot;: &quot;Houston&quot;,
+    &quot;state&quot;: &quot;TX&quot;,
+    &quot;country&quot;: &quot;USA&quot;
+  },
+  &quot;deliveryDate&quot;: &quot;2026-04-15&quot;,
+  &quot;paymentTerms&quot;: &quot;Net 45&quot;,
+  &quot;validUntil&quot;: &quot;2026-03-15&quot;
+}</code></pre>
+<p><strong>Response:</strong></p>
+<pre><code>{
+  &quot;rfqId&quot;: &quot;rfq_789&quot;,
+  &quot;status&quot;: &quot;active&quot;,
+  &quot;matchedSuppliers&quot;: 15,
+  &quot;broadcastedTo&quot;: [
+    {
+      &quot;supplierId&quot;: &quot;supp_001&quot;,
+      &quot;supplierName&quot;: &quot;Global Steel Inc&quot;,
+      &quot;matchScore&quot;: 95
+    },
+    {
+      &quot;supplierId&quot;: &quot;supp_002&quot;,
+      &quot;supplierName&quot;: &quot;Metro Metals&quot;,
+      &quot;matchScore&quot;: 88
+    }
+  ],
+  &quot;createdAt&quot;: &quot;2026-02-13T10:30:00Z&quot;,
+  &quot;expiresAt&quot;: &quot;2026-03-15T23:59:59Z&quot;
+}</code></pre>
+<h4 id="post-api-v1-quotes">POST /api/v1/quotes</h4>
+<p><strong>Request:</strong></p>
+<pre><code>{
+  &quot;rfqId&quot;: &quot;rfq_789&quot;,
+  &quot;supplierId&quot;: &quot;supp_001&quot;,
+  &quot;items&quot;: [
+    {
+      &quot;productId&quot;: &quot;prod_123&quot;,
+      &quot;quantity&quot;: 10000,
+      &quot;unitPrice&quot;: 24.75,
+      &quot;currency&quot;: &quot;USD&quot;,
+      &quot;moq&quot;: 5000,
+      &quot;leadTime&quot;: 30
+    }
+  ],
+  &quot;totalAmount&quot;: 247500.00,
+  &quot;paymentTerms&quot;: &quot;Net 45&quot;,
+  &quot;deliveryTerms&quot;: &quot;FOB Houston&quot;,
+  &quot;validUntil&quot;: &quot;2026-03-10&quot;,
+  &quot;notes&quot;: &quot;Price includes delivery to Houston port. Volume discount applied.&quot;
+}</code></pre>
+<p><strong>Response:</strong></p>
+<pre><code>{
+  &quot;quoteId&quot;: &quot;quote_456&quot;,
+  &quot;status&quot;: &quot;submitted&quot;,
+  &quot;buyerNotified&quot;: true,
+  &quot;savings&quot;: {
+    &quot;amount&quot;: 7500.00,
+    &quot;percentage&quot;: 2.94
+  },
+  &quot;createdAt&quot;: &quot;2026-02-14T14:20:00Z&quot;
+}</code></pre>
+<h2 id="database-design">Database Design</h2>
+<h3 id="company-service-schema">Company Service Schema</h3>
+<pre><code>-- Companies table
+CREATE TABLE companies (
+    company_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    legal_name VARCHAR(255) NOT NULL,
+    trade_name VARCHAR(255),
+    registration_number VARCHAR(100),
+    tax_id VARCHAR(100),
+    company_type VARCHAR(50), -- 'buyer', 'supplier', 'both'
+    industry VARCHAR(100),
+    website VARCHAR(255),
+    verification_status VARCHAR(50), -- 'pending', 'verified', 'rejected'
+    credit_limit DECIMAL(15, 2) DEFAULT 0,
+    credit_used DECIMAL(15, 2) DEFAULT 0,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_verification (verification_status),
+    INDEX idx_company_type (company_type)
+);
+
+-- Users table (multi-user per company)
+CREATE TABLE users (
+    user_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    company_id UUID REFERENCES companies(company_id),
+    email VARCHAR(255) UNIQUE NOT NULL,
+    password_hash VARCHAR(255) NOT NULL,
+    first_name VARCHAR(100),
+    last_name VARCHAR(100),
+    role VARCHAR(50), -- 'admin', 'buyer', 'manager', 'approver'
+    phone VARCHAR(20),
+    is_active BOOLEAN DEFAULT TRUE,
+    last_login TIMESTAMP,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_company (company_id),
+    INDEX idx_email (email),
+    INDEX idx_role (role)
+);
+
+-- Permissions table for RBAC
+CREATE TABLE permissions (
+    permission_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    role VARCHAR(50),
+    resource VARCHAR(100), -- 'rfqs', 'orders', 'quotes'
+    action VARCHAR(50), -- 'create', 'read', 'update', 'delete', 'approve'
+    UNIQUE (role, resource, action)
+);
+
+-- Company addresses
+CREATE TABLE company_addresses (
+    address_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    company_id UUID REFERENCES companies(company_id),
+    address_type VARCHAR(50), -- 'billing', 'shipping', 'warehouse'
+    street VARCHAR(255),
+    city VARCHAR(100),
+    state VARCHAR(100),
+    zip_code VARCHAR(20),
+    country VARCHAR(100),
+    is_primary BOOLEAN DEFAULT FALSE,
+    INDEX idx_company (company_id),
+    INDEX idx_type (address_type)
+);</code></pre>
+<h3 id="product-service-schema">Product Service Schema</h3>
+<pre><code>-- Products table
+CREATE TABLE products (
+    product_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    supplier_id UUID REFERENCES companies(company_id),
+    name VARCHAR(255) NOT NULL,
+    description TEXT,
+    category_id UUID REFERENCES categories(category_id),
+    sku VARCHAR(100),
+    brand VARCHAR(100),
+    base_price DECIMAL(12, 2),
+    currency VARCHAR(3) DEFAULT 'USD',
+    moq INT, -- Minimum Order Quantity
+    unit VARCHAR(50), -- 'pieces', 'kg', 'liters'
+    lead_time_days INT,
+    is_active BOOLEAN DEFAULT TRUE,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_supplier (supplier_id),
+    INDEX idx_category (category_id),
+    INDEX idx_sku (sku),
+    FULLTEXT idx_search (name, description)
+);
+
+-- Product specifications (key-value pairs)
+CREATE TABLE product_specs (
+    spec_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    product_id UUID REFERENCES products(product_id),
+    spec_name VARCHAR(100), -- 'material', 'diameter', 'certification'
+    spec_value VARCHAR(255),
+    unit VARCHAR(50),
+    INDEX idx_product (product_id),
+    INDEX idx_spec_name (spec_name)
+);
+
+-- Pricing tiers (volume-based pricing)
+CREATE TABLE pricing_tiers (
+    tier_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    product_id UUID REFERENCES products(product_id),
+    min_quantity INT,
+    max_quantity INT,
+    unit_price DECIMAL(12, 2),
+    INDEX idx_product (product_id)
+);
+
+-- Product documents (datasheets, certifications)
+CREATE TABLE product_documents (
+    document_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    product_id UUID REFERENCES products(product_id),
+    document_type VARCHAR(50), -- 'datasheet', 'certification', 'safety'
+    document_name VARCHAR(255),
+    document_url VARCHAR(500),
+    upload_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_product (product_id)
+);</code></pre>
+<h3 id="rfq-service-schema">RFQ Service Schema</h3>
+<pre><code>-- RFQs table
+CREATE TABLE rfqs (
+    rfq_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    company_id UUID REFERENCES companies(company_id),
+    user_id UUID REFERENCES users(user_id),
+    title VARCHAR(255) NOT NULL,
+    description TEXT,
+    category VARCHAR(100),
+    quantity INT,
+    unit VARCHAR(50),
+    target_price DECIMAL(12, 2),
+    currency VARCHAR(3) DEFAULT 'USD',
+    delivery_location JSON,
+    delivery_date DATE,
+    payment_terms VARCHAR(50), -- 'Net 30', 'Net 60'
+    status VARCHAR(50), -- 'draft', 'active', 'closed', 'expired'
+    valid_until TIMESTAMP,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_company (company_id),
+    INDEX idx_status (status),
+    INDEX idx_category (category),
+    INDEX idx_valid_until (valid_until)
+);
+
+-- RFQ specifications
+CREATE TABLE rfq_specs (
+    spec_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    rfq_id UUID REFERENCES rfqs(rfq_id),
+    spec_name VARCHAR(100),
+    spec_value VARCHAR(255),
+    is_mandatory BOOLEAN DEFAULT TRUE,
+    INDEX idx_rfq (rfq_id)
+);
+
+-- RFQ broadcasts (which suppliers received this RFQ)
+CREATE TABLE rfq_broadcasts (
+    broadcast_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    rfq_id UUID REFERENCES rfqs(rfq_id),
+    supplier_id UUID REFERENCES companies(company_id),
+    match_score INT, -- 0-100
+    sent_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    viewed_at TIMESTAMP,
+    INDEX idx_rfq (rfq_id),
+    INDEX idx_supplier (supplier_id)
+);</code></pre>
+<h3 id="quote-service-schema">Quote Service Schema</h3>
+<pre><code>-- Quotes table
+CREATE TABLE quotes (
+    quote_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    rfq_id UUID REFERENCES rfqs(rfq_id),
+    supplier_id UUID REFERENCES companies(company_id),
+    total_amount DECIMAL(15, 2),
+    currency VARCHAR(3) DEFAULT 'USD',
+    payment_terms VARCHAR(50),
+    delivery_terms VARCHAR(100), -- 'FOB', 'CIF', 'DDP'
+    lead_time_days INT,
+    valid_until TIMESTAMP,
+    status VARCHAR(50), -- 'submitted', 'negotiating', 'accepted', 'rejected'
+    notes TEXT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_rfq (rfq_id),
+    INDEX idx_supplier (supplier_id),
+    INDEX idx_status (status)
+);
+
+-- Quote line items
+CREATE TABLE quote_items (
+    item_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    quote_id UUID REFERENCES quotes(quote_id),
+    product_id UUID,
+    quantity INT,
+    unit_price DECIMAL(12, 2),
+    total_price DECIMAL(15, 2),
+    moq INT,
+    INDEX idx_quote (quote_id)
+);
+
+-- Quote negotiations (conversation log)
+CREATE TABLE quote_negotiations (
+    negotiation_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    quote_id UUID REFERENCES quotes(quote_id),
+    from_user_id UUID REFERENCES users(user_id),
+    message TEXT,
+    proposed_price DECIMAL(15, 2),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_quote (quote_id)
+);</code></pre>
+<h3 id="order-service-schema">Order Service Schema</h3>
+<pre><code>-- Orders table (Sharded by company_id)
+CREATE TABLE orders (
+    order_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    po_number VARCHAR(100) UNIQUE, -- Purchase Order number
+    buyer_company_id UUID NOT NULL,
+    supplier_company_id UUID NOT NULL,
+    quote_id UUID REFERENCES quotes(quote_id),
+    total_amount DECIMAL(15, 2),
+    currency VARCHAR(3) DEFAULT 'USD',
+    payment_terms VARCHAR(50),
+    payment_status VARCHAR(50), -- 'pending', 'partial', 'paid'
+    order_status VARCHAR(50), -- 'confirmed', 'in_production', 'shipped', 'delivered'
+    shipping_address JSON,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_buyer (buyer_company_id),
+    INDEX idx_supplier (supplier_company_id),
+    INDEX idx_status (order_status),
+    INDEX idx_po (po_number)
+);
+
+-- Order line items
+CREATE TABLE order_items (
+    item_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    order_id UUID REFERENCES orders(order_id),
+    product_id UUID,
+    quantity INT,
+    unit_price DECIMAL(12, 2),
+    total_price DECIMAL(15, 2),
+    INDEX idx_order (order_id)
+);
+
+-- Shipments (for split shipments)
+CREATE TABLE shipments (
+    shipment_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    order_id UUID REFERENCES orders(order_id),
+    tracking_number VARCHAR(100),
+    carrier VARCHAR(100),
+    shipped_date DATE,
+    estimated_delivery DATE,
+    actual_delivery DATE,
+    status VARCHAR(50), -- 'pending', 'in_transit', 'delivered'
+    INDEX idx_order (order_id),
+    INDEX idx_tracking (tracking_number)
+);</code></pre>
+<h3 id="invoice-service-schema">Invoice Service Schema</h3>
+<pre><code>-- Invoices table
+CREATE TABLE invoices (
+    invoice_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    invoice_number VARCHAR(100) UNIQUE,
+    order_id UUID REFERENCES orders(order_id),
+    buyer_company_id UUID,
+    supplier_company_id UUID,
+    amount DECIMAL(15, 2),
+    tax_amount DECIMAL(15, 2),
+    total_amount DECIMAL(15, 2),
+    currency VARCHAR(3) DEFAULT 'USD',
+    payment_terms VARCHAR(50),
+    due_date DATE,
+    payment_status VARCHAR(50), -- 'pending', 'overdue', 'paid'
+    payment_date DATE,
+    invoice_pdf_url VARCHAR(500),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_order (order_id),
+    INDEX idx_buyer (buyer_company_id),
+    INDEX idx_supplier (supplier_company_id),
+    INDEX idx_payment_status (payment_status),
+    INDEX idx_due_date (due_date)
+);</code></pre>
+<h3 id="indexing-strategy">Indexing Strategy</h3>
+<ul>
+<li><strong>Primary Keys:</strong> UUID for distributed systems</li>
+<li><strong>Foreign Keys:</strong> Indexed for JOINs</li>
+<li><strong>Search Fields:</strong> Full-text index on product name/description</li>
+<li><strong>Filter Fields:</strong> Index on status, company_id, dates</li>
+<li><strong>Composite Indices:</strong> (company_id, status) for dashboards</li>
+</ul>
+<h3 id="partitioning-strategy">Partitioning Strategy</h3>
+<ul>
+<li><strong>RFQs:</strong> Partition by created_at (monthly)</li>
+<li><strong>Orders:</strong> Shard by buyer_company_id (hash-based)</li>
+<li><strong>Products:</strong> Shard by category or supplier region</li>
+<li><strong>Invoices:</strong> Partition by created_at (monthly), shard by company</li>
+</ul>
+<h2 id="code-level-design">Code-Level Design</h2>
+<h3 id="rfq-service-create-and-broadcast-rfq-java-spring-boot">RFQ Service - Create and Broadcast RFQ (Java Spring Boot)</h3>
+<pre><code>@Service
+public class RFQService {
+    
+    @Autowired
+    private RFQRepository rfqRepository;
+    
+    @Autowired
+    private SupplierMatchingService matchingService;
+    
+    @Autowired
+    private KafkaTemplate&lt;String, RFQEvent&gt; kafkaTemplate;
+    
+    @Autowired
+    private NotificationService notificationService;
+    
+    @Transactional
+    public RFQResponse createAndBroadcastRFQ(RFQRequest request) {
+        // Step 1: Validate request
+        validateRFQRequest(request);
+        
+        // Step 2: Create RFQ entity
+        RFQ rfq = new RFQ();
+        rfq.setRfqId(UUID.randomUUID().toString());
+        rfq.setCompanyId(request.getCompanyId());
+        rfq.setTitle(request.getTitle());
+        rfq.setSpecifications(request.getSpecifications());
+        rfq.setQuantity(request.getQuantity());
+        rfq.setTargetPrice(request.getTargetPrice());
+        rfq.setStatus(&quot;active&quot;);
+        rfq.setValidUntil(request.getValidUntil());
+        
+        // Step 3: Save to database
+        rfqRepository.save(rfq);
+        
+        // Step 4: Match with suppliers
+        List&lt;SupplierMatch&gt; matches = matchingService.findMatchingSuppliers(
+            request.getCategory(),
+            request.getSpecifications(),
+            request.getDeliveryLocation()
+        );
+        
+        // Step 5: Broadcast to top suppliers
+        int broadcastCount = 0;
+        for (SupplierMatch match : matches) {
+            if (match.getMatchScore() &gt;= 70 &amp;&amp; broadcastCount &lt; 20) {
+                broadcastToSupplier(rfq, match.getSupplierId());
+                broadcastCount++;
+            }
+        }
+        
+        // Step 6: Publish event to Kafka
+        RFQEvent event = new RFQEvent(&quot;rfq.created&quot;, rfq);
+        kafkaTemplate.send(&quot;rfq-events&quot;, event);
+        
+        // Step 7: Notify buyer
+        notificationService.sendRFQCreatedNotification(
+            request.getUserId(),
+            rfq.getRfqId(),
+            broadcastCount
+        );
+        
+        // Step 8: Return response
+        return RFQResponse.builder()
+            .rfqId(rfq.getRfqId())
+            .status(rfq.getStatus())
+            .matchedSuppliers(matches.size())
+            .broadcastedTo(broadcastCount)
+            .build();
+    }
+    
+    private void broadcastToSupplier(RFQ rfq, String supplierId) {
+        RFQBroadcast broadcast = new RFQBroadcast();
+        broadcast.setRfqId(rfq.getRfqId());
+        broadcast.setSupplierId(supplierId);
+        broadcast.setSentAt(Instant.now());
+        
+        rfqBroadcastRepository.save(broadcast);
+        
+        // Send notification to supplier
+        notificationService.sendRFQNotificationToSupplier(
+            supplierId,
+            rfq
+        );
+    }
+}</code></pre>
+<h3 id="supplier-matching-algorithm">Supplier Matching Algorithm</h3>
+<pre><code>@Service
+public class SupplierMatchingService {
+    
+    public List&lt;SupplierMatch&gt; findMatchingSuppliers(
+        String category,
+        Map&lt;String, String&gt; requiredSpecs,
+        Location deliveryLocation
+    ) {
+        List&lt;SupplierMatch&gt; matches = new ArrayList&lt;&gt;();
+        
+        // Query suppliers in category
+        List&lt;Supplier&gt; suppliers = supplierRepository
+            .findByCategory(category)
+            .stream()
+            .filter(s -&gt; s.isVerified() &amp;&amp; s.isActive())
+            .collect(Collectors.toList());
+        
+        for (Supplier supplier : suppliers) {
+            int score = calculateMatchScore(
+                supplier,
+                requiredSpecs,
+                deliveryLocation
+            );
+            
+            if (score &gt; 0) {
+                matches.add(new SupplierMatch(
+                    supplier.getSupplierId(),
+                    supplier.getName(),
+                    score
+                ));
+            }
+        }
+        
+        // Sort by score (descending)
+        matches.sort((a, b) -&gt; b.getMatchScore() - a.getMatchScore());
+        
+        return matches;
+    }
+    
+    private int calculateMatchScore(
+        Supplier supplier,
+        Map&lt;String, String&gt; requiredSpecs,
+        Location deliveryLocation
+    ) {
+        int score = 50; // Base score
+        
+        // Match specifications (40 points)
+        int specMatches = 0;
+        int totalSpecs = requiredSpecs.size();
+        
+        for (Map.Entry&lt;String, String&gt; entry : requiredSpecs.entrySet()) {
+            if (supplier.hasSpec(entry.getKey(), entry.getValue())) {
+                specMatches++;
+            }
+        }
+        
+        score += (specMatches * 40) / totalSpecs;
+        
+        // Proximity bonus (10 points)
+        double distance = calculateDistance(
+            supplier.getLocation(),
+            deliveryLocation
+        );
+        
+        if (distance &lt; 100) score += 10;
+        else if (distance &lt; 500) score += 5;
+        
+        // Supplier rating bonus (10 points)
+        score += (int) (supplier.getRating() * 2); // Rating 0-5 → 0-10 points
+        
+        return Math.min(score, 100);
+    }
+}</code></pre>
+<h2 id="design-patterns-used">Design Patterns Used</h2>
+<h3 id="1-strategy-pattern-payment-terms">1. Strategy Pattern (Payment Terms)</h3>
+<pre><code>interface PaymentTermsStrategy {
+    PaymentSchedule calculatePaymentSchedule(Order order);
+}
+
+class Net30Strategy implements PaymentTermsStrategy {
+    public PaymentSchedule calculatePaymentSchedule(Order order) {
+        return new PaymentSchedule(
+            order.getTotalAmount(),
+            order.getCreatedAt().plusDays(30)
+        );
+    }
+}
+
+class Net60Strategy implements PaymentTermsStrategy {
+    // Similar implementation
+}</code></pre>
+<h3 id="2-saga-pattern-distributed-transactions">2. Saga Pattern (Distributed Transactions)</h3>
+<p>For Order → Inventory → Invoice flow</p>
+<h3 id="3-factory-pattern-document-generation">3. Factory Pattern (Document Generation)</h3>
+<pre><code>interface DocumentGenerator {
+    byte[] generate(Object data);
+}
+
+class InvoicePDFGenerator implements DocumentGenerator { }
+class PODocumentGenerator implements DocumentGenerator { }</code></pre>
+<h3 id="4-observer-pattern-event-driven">4. Observer Pattern (Event-Driven)</h3>
+<p>Kafka events trigger multiple services</p>
+<h2 id="technology-choices">Technology Choices</h2>
+<h3 id="backend-framework">Backend Framework</h3>
+<ul>
+<li><strong>Java Spring Boot:</strong> Enterprise-grade, mature ecosystem</li>
+<li><strong>Python FastAPI:</strong> For ML-based supplier matching</li>
+</ul>
+<h3 id="api-documentation">API Documentation</h3>
+<ul>
+<li><strong>Swagger/OpenAPI:</strong> Auto-generated API docs</li>
+</ul>
+<h3 id="bulk-processing">Bulk Processing</h3>
+<ul>
+<li><strong>Apache Spark:</strong> For large CSV uploads, report generation</li>
+</ul>
+<h3 id="workflow-engine">Workflow Engine</h3>
+<ul>
+<li><strong>Camunda:</strong> For complex approval workflows</li>
+</ul>
+<h2 id="output-checklist">Output Checklist</h2>
+<p>✔ <strong>Detailed API Specification:</strong> B2B-specific endpoints  </p>
+<p>✔ <strong>Database Schema:</strong> Multi-tenant, RBAC, compliance  </p>
+<p>✔ <strong>Code Examples:</strong> RFQ creation, supplier matching  </p>
+<p>✔ <strong>Design Patterns:</strong> Saga, Strategy, Observer  </p>
+<p>✔ <strong>Developer-Ready Design:</strong> Production-grade implementation</p></article>
+        <div class="pager">
+          <a href="../01-ecommerce-b2b-platform-04-high-level-design/index.html">← Step 4 → High Level Design (HLD)</a>
+          <a href="../01-ecommerce-b2b-platform-06-tradeoffs/index.html">Step 6 → Discuss Tradeoffs →</a>
+        </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap"><p>System Design is a study series. Open a track, read the notes, then practice the questions aloud.</p></div>
+  </footer>
+  <div id="search-modal" class="search-modal-backdrop" aria-hidden="true">
+    <div class="search-modal-panel">
+      <div class="search-input-wrapper">
+        <input id="search-input" class="search-input" type="text" placeholder="Search notes, tracks, questions…" />
+        <kbd class="search-kbd" id="search-close-btn">ESC</kbd>
+      </div>
+      <div id="search-results" class="search-results-list"></div>
+    </div>
+  </div>
+  <script>window.SITE_SEARCH = [{"title":"Step 1 → Clarify Functional Requirements","track":"01-Ecommerce","text":"# Step 1 → Clarify Functional Requirements ## Goal Understand what to build for a B2B E-commerce Platform (like Alibaba, IndiaMART, ThomasNet) ## Core Use Cases ### Business User M","url":"../01-ecommerce-b2b-platform-01-functional-requirements/index.html"},{"title":"Step 2 → Define Non-Functional Requirements","track":"01-Ecommerce","text":"# Step 2 → Define Non-Functional Requirements ## Goal Define quality expectations for B2B E-commerce Platform ## Performance Requirements ### Latency - **Product Search:** < 800ms ","url":"../01-ecommerce-b2b-platform-02-non-functional-requirements/index.html"},{"title":"Step 3 → Estimate Scale","track":"01-Ecommerce","text":"# Step 3 → Estimate Scale ## Goal Convert NFR into concrete numbers for B2B Platform ## User Traffic Estimation ### Company and User Base - **Companies:** 100K registered companies","url":"../01-ecommerce-b2b-platform-03-scale-estimation/index.html"},{"title":"Step 4 → High Level Design (HLD)","track":"01-Ecommerce","text":"# Step 4 → High Level Design (HLD) ## Goal Show system architecture for B2B E-commerce Platform ## Architecture Diagram ``` ┌───────────────────────────────────────────────────────","url":"../01-ecommerce-b2b-platform-04-high-level-design/index.html"},{"title":"Step 5 → Deep Dive Low Level Design (LLD)","track":"01-Ecommerce","text":"# Step 5 → Deep Dive Low Level Design (LLD) ## Goal Show implementation-level thinking for B2B E-commerce Platform ## API Design ### REST API Endpoints #### Company Service API ```","url":"./index.html"},{"title":"Step 6 → Discuss Tradeoffs","track":"01-Ecommerce","text":"# Step 6 → Discuss Tradeoffs ## Goal Demonstrate senior-level decision reasoning for B2B Platform ## 1. SQL vs NoSQL ### Decision: PostgreSQL (SQL) + MongoDB (Hybrid) **PostgreSQL ","url":"../01-ecommerce-b2b-platform-06-tradeoffs/index.html"},{"title":"Step 1 → Clarify Functional Requirements","track":"01-Ecommerce","text":"# Step 1 → Clarify Functional Requirements ## Goal Understand what to build for a B2C E-commerce Platform (like Amazon, Flipkart) ## Core Use Cases ### User Management - User regis","url":"../01-ecommerce-b2c-retail-01-functional-requirements/index.html"},{"title":"Step 2 → Define Non-Functional Requirements","track":"01-Ecommerce","text":"# Step 2 → Define Non-Functional Requirements ## Goal Define quality expectations for B2C E-commerce Platform ## Performance Requirements ### Latency - **Product Search:** < 500ms ","url":"../01-ecommerce-b2c-retail-02-non-functional-requirements/index.html"},{"title":"Step 3 → Estimate Scale","track":"01-Ecommerce","text":"# Step 3 → Estimate Scale ## Goal Convert NFR into concrete numbers to justify architecture decisions ## User Traffic Estimation ### Daily Active Users (DAU) - **Assumption:** 10M ","url":"../01-ecommerce-b2c-retail-03-scale-estimation/index.html"},{"title":"Step 4 → High Level Design (HLD)","track":"01-Ecommerce","text":"# Step 4 → High Level Design (HLD) ## Goal Show system architecture for B2C E-commerce Platform ## Architecture Diagram ``` ┌───────────────────────────────────────────────────────","url":"../01-ecommerce-b2c-retail-04-high-level-design/index.html"},{"title":"Step 5 → Deep Dive Low Level Design (LLD)","track":"01-Ecommerce","text":"# Step 5 → Deep Dive Low Level Design (LLD) ## Goal Show implementation-level thinking for B2C E-commerce Platform ## API Design ### REST API Endpoints #### User Service API ``` PO","url":"../01-ecommerce-b2c-retail-05-low-level-design/index.html"},{"title":"Step 6 → Discuss Tradeoffs","track":"01-Ecommerce","text":"# Step 6 → Discuss Tradeoffs ## Goal Differentiate senior engineers from mid-level engineers through architectural decision analysis ## 1. SQL vs NoSQL ### Decision: PostgreSQL (SQ","url":"../01-ecommerce-b2c-retail-06-tradeoffs/index.html"},{"title":"Step 1 → Clarify Functional Requirements","track":"01-Ecommerce","text":"# Step 1 → Clarify Functional Requirements ## Goal Understand what to build for a C2C Marketplace (like eBay, OLX, Craigslist, Facebook Marketplace) ## Core Use Cases ### User Mana","url":"../01-ecommerce-c2c-marketplace-01-functional-requirements/index.html"},{"title":"Step 2 → Define Non-Functional Requirements","track":"01-Ecommerce","text":"# Step 2 → Define Non-Functional Requirements ## Goal Define quality expectations for C2C Marketplace ## Performance Requirements ### Latency - **Feed Load:** < 500ms (Location-bas","url":"../01-ecommerce-c2c-marketplace-02-non-functional-requirements/index.html"},{"title":"Step 3 → Estimate Scale","track":"01-Ecommerce","text":"# Step 3 → Estimate Scale ## Goal Convert NFR into concrete numbers for C2C Marketplace ## User Traffic Estimation ### Active Users - **MAU:** 50M - **DAU:** 10M (20% stickiness) -","url":"../01-ecommerce-c2c-marketplace-03-scale-estimation/index.html"},{"title":"Step 4 → High Level Design (HLD)","track":"01-Ecommerce","text":"# Step 4 → High Level Design (HLD) ## Goal System architecture for C2C Marketplace (Location & Chat focus) ## Architecture Diagram ``` ┌────────────────────────────────────────────","url":"../01-ecommerce-c2c-marketplace-04-high-level-design/index.html"},{"title":"Step 5 → Deep Dive Low Level Design (LLD)","track":"01-Ecommerce","text":"# Step 5 → Deep Dive Low Level Design (LLD) ## Goal Implementation details for Listings, Geo-Search, and Chat ## Database Schema (PostgreSQL) ### Users & Trust ```sql CREATE TABLE ","url":"../01-ecommerce-c2c-marketplace-05-low-level-design/index.html"},{"title":"Step 6 → Discuss Tradeoffs","track":"01-Ecommerce","text":"# Step 6 → Discuss Tradeoffs ## Goal Architectural decisions & alternatives for C2C Marketplace ## 1. Geo-Search: Database vs Elasticsearch ### Option A: PostGIS (PostgreSQL) **Pro","url":"../01-ecommerce-c2c-marketplace-06-tradeoffs/index.html"},{"title":"Step 1 → Clarify Functional Requirements","track":"02-Social-Media","text":"# Step 1 → Clarify Functional Requirements ## Goal Understand what to build for a Feed-Based Social Media Platform (like Facebook, Instagram, Twitter/X) ## Core Use Cases ### User ","url":"../02-social-media-feed-based-platform-01-functional-requirements/index.html"},{"title":"Step 2 → Define Non-Functional Requirements","track":"02-Social-Media","text":"# Step 2 → Define Non-Functional Requirements ## Goal Define quality expectations for Feed-Based Social Platform ## Performance Requirements ### Latency - **Feed Load:** < 200ms (C","url":"../02-social-media-feed-based-platform-02-non-functional-requirements/index.html"},{"title":"Step 3 → Estimate Scale","track":"02-Social-Media","text":"# Step 3 → Estimate Scale ## Goal Convert NFR into concrete numbers for Feed Platform (Instagram scale) ## User Traffic Estimation ### Active Users - **DAU:** 500 Million - **MAU:*","url":"../02-social-media-feed-based-platform-03-scale-estimation/index.html"},{"title":"Step 4 → High Level Design (HLD)","track":"02-Social-Media","text":"# Step 4 → High Level Design (HLD) ## Goal System architecture for Feed-Based Social Platform (Fan-out Architecture) ## Architecture Diagram ``` ┌──────────────────────────────────","url":"../02-social-media-feed-based-platform-04-high-level-design/index.html"},{"title":"Step 5 → Deep Dive Low Level Design (LLD)","track":"02-Social-Media","text":"# Step 5 → Deep Dive Low Level Design (LLD) ## Goal Implementation details for Feed Generation, Schema, and APIs ## Database Schema ### Post Table (Cassandra/ScyllaDB) Optimized fo","url":"../02-social-media-feed-based-platform-05-low-level-design/index.html"},{"title":"Step 6 → Discuss Tradeoffs","track":"02-Social-Media","text":"# Step 6 → Discuss Tradeoffs ## Goal Architectural decisions & alternatives for Feed Platform ## 1. Feed Publishing: Push vs Pull vs Hybrid ### Option A: Pull Model (Calculate on R","url":"../02-social-media-feed-based-platform-06-tradeoffs/index.html"},{"title":"Step 1 → Clarify Functional Requirements","track":"02-Social-Media","text":"# Step 1 → Clarify Functional Requirements ## Goal Understand what to build for a Real-Time Messaging App (like WhatsApp, Telegram, Messenger) ## Core Use Cases ### One-on-One Chat","url":"../02-social-media-messaging-app-01-functional-requirements/index.html"},{"title":"Step 2 → Define Non-Functional Requirements","track":"02-Social-Media","text":"# Step 2 → Define Non-Functional Requirements ## Goal Define quality expectations for Messaging Platform ## Performance Requirements ### Latency - **Message Delivery:** < 500ms (P9","url":"../02-social-media-messaging-app-02-non-functional-requirements/index.html"},{"title":"Step 3 → Estimate Scale","track":"02-Social-Media","text":"# Step 3 → Estimate Scale ## Goal Estimate capacity for a WhatsApp-scale system ## User Traffic ### Active Users - **DAU:** 500 Million - **Concurrent Users:** 50 Million (10% of D","url":"../02-social-media-messaging-app-03-scale-estimation/index.html"},{"title":"Step 4 → High Level Design (HLD)","track":"02-Social-Media","text":"# Step 4 → High Level Design (HLD) ## Goal System architecture for Real-time Messaging (WebSocket & storage focus) ## Architecture Diagram ``` ┌────────────────────────────────────","url":"../02-social-media-messaging-app-04-high-level-design/index.html"},{"title":"Step 5 → Deep Dive Low Level Design (LLD)","track":"02-Social-Media","text":"# Step 5 → Deep Dive Low Level Design (LLD) ## Goal Implementation details for Connection, Storage, and E2EE ## Database Schema ### Message Store (Cassandra) Using Wide-Column stor","url":"../02-social-media-messaging-app-05-low-level-design/index.html"},{"title":"Step 6 → Discuss Tradeoffs","track":"02-Social-Media","text":"# Step 6 → Discuss Tradeoffs ## Goal Architectural decisions & alternatives for Messaging App ## 1. Protocol: WebSocket vs Long Polling vs XMPP ### Option A: XMPP (Standard) **Pros","url":"../02-social-media-messaging-app-06-tradeoffs/index.html"},{"title":"Step 1 → Clarify Functional Requirements","track":"02-Social-Media","text":"# Step 1 → Clarify Functional Requirements ## Goal Understand what to build for a Video Content Platform (like TikTok, YouTube Shorts, Reels) ## Core Use Cases ### Content Consumpt","url":"../02-social-media-video-content-platform-01-functional-requirements/index.html"},{"title":"Step 2 → Define Non-Functional Requirements","track":"02-Social-Media","text":"# Step 2 → Define Non-Functional Requirements ## Goal Define quality expectations for Video Platform ## Performance Requirements ### Latency - **Time to First Byte (TTFB):** < 100m","url":"../02-social-media-video-content-platform-02-non-functional-requirements/index.html"},{"title":"Step 3 → Estimate Scale","track":"02-Social-Media","text":"# Step 3 → Estimate Scale ## Goal Estimate capacity for a TikTok-scale system ## User Traffic ### Active Users - **DAU:** 200 Million - **Avg Time:** 60 mins/day (High engagement) ","url":"../02-social-media-video-content-platform-03-scale-estimation/index.html"},{"title":"Step 4 → High Level Design (HLD)","track":"02-Social-Media","text":"# Step 4 → High Level Design (HLD) ## Goal System architecture for Video Platform (TikTok/YouTube Shorts) ## Architecture Diagram ``` ┌─────────────────────────────────────────────","url":"../02-social-media-video-content-platform-04-high-level-design/index.html"},{"title":"Step 5 → Deep Dive Low Level Design (LLD)","track":"02-Social-Media","text":"# Step 5 → Deep Dive Low Level Design (LLD) ## Goal Implementation details for Video Processing and Recommendations ## Database Schema ### Video Metadata (Cassandra) Optimized for ","url":"../02-social-media-video-content-platform-05-low-level-design/index.html"},{"title":"Step 6 → Discuss Tradeoffs","track":"02-Social-Media","text":"# Step 6 → Discuss Tradeoffs ## Goal Architectural decisions & alternatives for Video Platform ## 1. Streaming Protocol: HLS vs DASH vs MP4 ### Option A: Progressive MP4 (Single fi","url":"../02-social-media-video-content-platform-06-tradeoffs/index.html"},{"title":"Step 1 → Clarify Functional Requirements","track":"03-Search-Engines","text":"# Step 1 → Clarify Functional Requirements ## Goal Understand what to build for Ecommerce Search (Like Amazon, Walmart, Shopify) ## Core Use Cases ### Search & Discovery - **Text S","url":"../03-search-engines-ecommerce-search-01-functional-requirements/index.html"},{"title":"Step 2 → Define Non-Functional Requirements","track":"03-Search-Engines","text":"# Step 2 → Define Non-Functional Requirements ## Goal Define quality expectations for Product Search ## Performance Requirements ### Latency - **Query Response:** < 100ms (Faster t","url":"../03-search-engines-ecommerce-search-02-non-functional-requirements/index.html"},{"title":"Step 3 → Estimate Scale","track":"03-Search-Engines","text":"# Step 3 → Estimate Scale ## Goal Estimate capacity for a robust Ecommerce Search (100M Products) ## Storage Estimation ### Product Index - **Doc Count:** 100 Million products. - *","url":"../03-search-engines-ecommerce-search-03-scale-estimation/index.html"},{"title":"Step 4 → High Level Design (HLD)","track":"03-Search-Engines","text":"# Step 4 → High Level Design (HLD) ## Goal System architecture for Product Search (Elasticsearch based) ## Architecture Diagram ``` ┌───────────────────────────────┐ │ Frontend (We","url":"../03-search-engines-ecommerce-search-04-high-level-design/index.html"},{"title":"Step 5 → Deep Dive Low Level Design (LLD)","track":"03-Search-Engines","text":"# Step 5 → Deep Dive Low Level Design (LLD) ## Goal Implementation details for Schema, Query Construction, and Faceting ## Index Schema (Elasticsearch Mapping) ```json { \"mappings\"","url":"../03-search-engines-ecommerce-search-05-low-level-design/index.html"},{"title":"Step 6 → Discuss Tradeoffs","track":"03-Search-Engines","text":"# Step 6 → Discuss Tradeoffs ## Goal Architectural decisions & alternatives for Ecommerce Search ## 1. Engine: Elasticsearch vs Database (SQL LIKE) ### Option A: Database (`LIKE %q","url":"../03-search-engines-ecommerce-search-06-tradeoffs/index.html"},{"title":"Step 1 → Clarify Functional Requirements","track":"03-Search-Engines","text":"# Step 1 → Clarify Functional Requirements ## Goal Understand what to build for Enterprise Search (like Google Cloud Search, Splunk, Internal Wikis, Slack Search) ## Core Use Cases","url":"../03-search-engines-enterprise-search-01-functional-requirements/index.html"},{"title":"Step 2 → Define Non-Functional Requirements","track":"03-Search-Engines","text":"# Step 2 → Define Non-Functional Requirements ## Goal Define quality expectations for Enterprise/Internal Search ## Security Requirements (Critical) ### Access Control - **Early Bi","url":"../03-search-engines-enterprise-search-02-non-functional-requirements/index.html"},{"title":"Step 3 → Estimate Scale","track":"03-Search-Engines","text":"# Step 3 → Estimate Scale ## Goal Estimate capacity for a SaaS Enterprise Search (e.g., Glean, elastic workplace) ## Tenant Scale (Multi-Tenancy) - **Total Tenants:** 10,000 Compan","url":"../03-search-engines-enterprise-search-03-scale-estimation/index.html"},{"title":"Step 4 → High Level Design (HLD)","track":"03-Search-Engines","text":"# Step 4 → High Level Design (HLD) ## Goal System architecture for Universal Workplace Search ## Architecture Diagram ``` ┌───────────────────────────────┐ │ Client (Web/Plugin) │ ","url":"../03-search-engines-enterprise-search-04-high-level-design/index.html"},{"title":"Step 5 → Deep Dive Low Level Design (LLD)","track":"03-Search-Engines","text":"# Step 5 → Deep Dive Low Level Design (LLD) ## Goal Implementation details for Security Trimming and Connectors ## Database Schema ### Identity Mapping (Redis/SQL) Links 3rd party ","url":"../03-search-engines-enterprise-search-05-low-level-design/index.html"},{"title":"Step 6 → Discuss Tradeoffs","track":"03-Search-Engines","text":"# Step 6 → Discuss Tradeoffs ## Goal Architectural decisions & alternatives for Enterprise Search ## 1. Permission Sync: Push vs Pull ### Option A: Pull (Scheduled Sync) *Mechanism","url":"../03-search-engines-enterprise-search-06-tradeoffs/index.html"},{"title":"Step 1 → Clarify Functional Requirements","track":"03-Search-Engines","text":"# Step 1 → Clarify Functional Requirements ## Goal Understand what to build for a Web Search Engine (like Google, Bing, DuckDuckGo) ## Core Use Cases ### User Facing (Query Path) -","url":"../03-search-engines-web-search-01-functional-requirements/index.html"},{"title":"Step 2 → Define Non-Functional Requirements","track":"03-Search-Engines","text":"# Step 2 → Define Non-Functional Requirements ## Goal Define quality expectations for Web Search Engine ## Performance Requirements ### Latency - **Search Query:** < 500ms (P99). -","url":"../03-search-engines-web-search-02-non-functional-requirements/index.html"},{"title":"Step 3 → Estimate Scale","track":"03-Search-Engines","text":"# Step 3 → Estimate Scale ## Goal Estimate capacity for a Google-scale system (10B pages) ## Storage Estimation ### 1. Document Store (Raw Content) - **Total Docs:** 10 Billion doc","url":"../03-search-engines-web-search-03-scale-estimation/index.html"},{"title":"Step 4 → High Level Design (HLD)","track":"03-Search-Engines","text":"# Step 4 → High Level Design (HLD) ## Goal System architecture for Web Search Engine ## Architecture Diagram ``` ┌─────────────────────────────────┐ │ USER (Browser/App) │ └───────","url":"../03-search-engines-web-search-04-high-level-design/index.html"},{"title":"Step 5 → Deep Dive Low Level Design (LLD)","track":"03-Search-Engines","text":"# Step 5 → Deep Dive Low Level Design (LLD) ## Goal Implementation details for Index, Crawler, and Ranking ## Data Structures ### 1. Inverted Index (The Dictionary) Maps `TermID` -","url":"../03-search-engines-web-search-05-low-level-design/index.html"},{"title":"Step 6 → Discuss Tradeoffs","track":"03-Search-Engines","text":"# Step 6 → Discuss Tradeoffs ## Goal Architectural decisions & alternatives for Web Search ## 1. Index Sharding: Document vs Term Partitioning ### Option A: Term Partitioning *Mech","url":"../03-search-engines-web-search-06-tradeoffs/index.html"},{"title":"Step 1 → Clarify Functional Requirements","track":"04-Streaming-Services","text":"# Step 1 → Clarify Functional Requirements ## Goal Understand what to build for a Live Streaming Platform (like Twitch, YouTube Live) ## Core Use Cases ### Streamer (Broadcaster) -","url":"../04-streaming-services-live-streaming-01-functional-requirements/index.html"},{"title":"Step 2 → Define Non-Functional Requirements","track":"04-Streaming-Services","text":"# Step 2 → Define Non-Functional Requirements ## Goal Define quality expectations for Live Platform ## Performance Requirements ### Latency (Glass-to-Glass) - **Standard Latency:**","url":"../04-streaming-services-live-streaming-02-non-functional-requirements/index.html"},{"title":"Step 3 → Estimate Scale","track":"04-Streaming-Services","text":"# Step 3 → Estimate Scale ## Goal Estimate capacity for Twitch-like global platform ## Bandwidth Estimation (Egress is King) ### The \"Big Event\" Scenario - **Viewers:** 2 Million. ","url":"../04-streaming-services-live-streaming-03-scale-estimation/index.html"},{"title":"Step 4 → High Level Design (HLD)","track":"04-Streaming-Services","text":"# Step 4 → High Level Design (HLD) ## Goal System architecture for Live Streaming Platform ## Architecture Diagram ``` [Broadcaster] ───(RTMP)──► [Ingest PoP] ──► [Transcoder Clust","url":"../04-streaming-services-live-streaming-04-high-level-design/index.html"},{"title":"Step 5 → Deep Dive Low Level Design (LLD)","track":"04-Streaming-Services","text":"# Step 5 → Deep Dive Low Level Design (LLD) ## Goal Implementation details for Low-Latency HLS and Chat Optimization ## Low Latency HLS (LL-HLS) Standard HLS has high latency becau","url":"../04-streaming-services-live-streaming-05-low-level-design/index.html"},{"title":"Step 6 → Discuss Tradeoffs","track":"04-Streaming-Services","text":"# Step 6 → Discuss Tradeoffs ## Goal Architectural decisions & alternatives for Live Streaming ## 1. Protocol: HLS vs WebRTC vs RTMP ### Option A: RTMP (Flash) **Pros:** Instant (<","url":"../04-streaming-services-live-streaming-06-tradeoffs/index.html"},{"title":"Step 1 → Clarify Functional Requirements","track":"04-Streaming-Services","text":"# Step 1 → Clarify Functional Requirements ## Goal Understand what to build for a Music Streaming Service (like Spotify, Apple Music) ## Core Use Cases ### User Facing (Listener) -","url":"../04-streaming-services-music-streaming-01-functional-requirements/index.html"},{"title":"Step 2 → Define Non-Functional Requirements","track":"04-Streaming-Services","text":"# Step 2 → Define Non-Functional Requirements ## Goal Define quality expectations for Spotify-like Service ## Performance Requirements ### Latency - **Playback Start:** < 500ms (Fa","url":"../04-streaming-services-music-streaming-02-non-functional-requirements/index.html"},{"title":"Step 3 → Estimate Scale","track":"04-Streaming-Services","text":"# Step 3 → Estimate Scale ## Goal Estimate capacity for Spotify (Global Scale) ## Storage Estimation (The Music Catalog) ### Songs - **Count:** 100 Million tracks. - **Avg Duration","url":"../04-streaming-services-music-streaming-03-scale-estimation/index.html"},{"title":"Step 4 → High Level Design (HLD)","track":"04-Streaming-Services","text":"# Step 4 → High Level Design (HLD) ## Goal System architecture for Music Platform ## Architecture Diagram ``` ┌───────────────────────────────┐ │ Client (Mobile/Web) │ └───────────","url":"../04-streaming-services-music-streaming-04-high-level-design/index.html"},{"title":"Step 5 → Deep Dive Low Level Design (LLD)","track":"04-Streaming-Services","text":"# Step 5 → Deep Dive Low Level Design (LLD) ## Goal Implementation details for Playlist Management and Gapless Playback ## Playlist Schema (Cassandra) Playlists are immutable lists","url":"../04-streaming-services-music-streaming-05-low-level-design/index.html"},{"title":"Step 6 → Discuss Tradeoffs","track":"04-Streaming-Services","text":"# Step 6 → Discuss Tradeoffs ## Goal Architectural decisions & alternatives for Music Streaming ## 1. Delivery: P2P vs CDN ### Option A: Peer-to-Peer (Old Spotify) *Mechanism:* Des","url":"../04-streaming-services-music-streaming-06-tradeoffs/index.html"},{"title":"Step 1 → Clarify Functional Requirements","track":"04-Streaming-Services","text":"# Step 1 → Clarify Functional Requirements ## Goal Understand what to build for a Video On-Demand (VOD) Service (like Netflix, Disney+, Prime Video) ## Core Use Cases ### User Faci","url":"../04-streaming-services-video-streaming-01-functional-requirements/index.html"},{"title":"Step 2 → Define Non-Functional Requirements","track":"04-Streaming-Services","text":"# Step 2 → Define Non-Functional Requirements ## Goal Define quality expectations for Netflix-like Service ## Performance Requirements ### Latency - **Start-up Time (TTFB):** < 2 s","url":"../04-streaming-services-video-streaming-02-non-functional-requirements/index.html"},{"title":"Step 3 → Estimate Scale","track":"04-Streaming-Services","text":"# Step 3 → Estimate Scale ## Goal Estimate capacity for global streaming giant (200M Users) ## Storage Estimation (The Content Library) ### Source Content - **Library Size:** 20,00","url":"../04-streaming-services-video-streaming-03-scale-estimation/index.html"},{"title":"Step 4 → High Level Design (HLD)","track":"04-Streaming-Services","text":"# Step 4 → High Level Design (HLD) ## Goal System architecture for VOD Platform ## Architecture Diagram ``` ┌───────────────────────────────┐ │ Client (TV/Phone) │ └──────────────▲","url":"../04-streaming-services-video-streaming-04-high-level-design/index.html"},{"title":"Step 5 → Deep Dive Low Level Design (LLD)","track":"04-Streaming-Services","text":"# Step 5 → Deep Dive Low Level Design (LLD) ## Goal Implementation details for Transcoding (Archer) and Playback ## Transcoding: Parallel Execution We cannot encode a 2-hour 4K mov","url":"../04-streaming-services-video-streaming-05-low-level-design/index.html"},{"title":"Step 6 → Discuss Tradeoffs","track":"04-Streaming-Services","text":"# Step 6 → Discuss Tradeoffs ## Goal Architectural decisions & alternatives for VOD ## 1. CDN: Buy vs Build (Open Connect) ### Option A: Public CDNs (Akamai/Cloudfront) **Pros:** N","url":"../04-streaming-services-video-streaming-06-tradeoffs/index.html"},{"title":"Step 1 → Clarify Functional Requirements","track":"05-On-Demand-Services","text":"# Step 1 → Clarify Functional Requirements ## Goal Understand what to build for a Food Delivery Service (like DoorDash, Zomato, UberEats) ## Core Use Cases ### Customer - **Browse:","url":"../05-on-demand-services-food-delivery-01-functional-requirements/index.html"},{"title":"Step 2 → Define Non-Functional Requirements","track":"05-On-Demand-Services","text":"# Step 2 → Define Non-Functional Requirements ## Goal Define quality expectations for DoorDash-like Service ## Performance Requirements ### Latency - **Menu Load:** < 200ms (Heavil","url":"../05-on-demand-services-food-delivery-02-non-functional-requirements/index.html"},{"title":"Step 3 → Estimate Scale","track":"05-On-Demand-Services","text":"# Step 3 → Estimate Scale ## Goal Estimate capacity for Food Delivery Platform ## Traffic Estimation (Orders) ### Daily Volume - **Users:** 20 Million active. - **Frequency:** 1 or","url":"../05-on-demand-services-food-delivery-03-scale-estimation/index.html"},{"title":"Step 4 → High Level Design (HLD)","track":"05-On-Demand-Services","text":"# Step 4 → High Level Design (HLD) ## Goal System architecture for Food Delivery ## Architecture Diagram ``` ┌─────────────┐ ┌─────────────┐ ┌─────────────┐ │ User App │ │ Restaura","url":"../05-on-demand-services-food-delivery-04-high-level-design/index.html"},{"title":"Step 5 → Deep Dive Low Level Design (LLD)","track":"05-On-Demand-Services","text":"# Step 5 → Deep Dive Low Level Design (LLD) ## Goal Implementation details for Menu Data Structure and Batching Algorithm ## Menu Data Schema (Document Store) Relational (SQL) is p","url":"../05-on-demand-services-food-delivery-05-low-level-design/index.html"},{"title":"Step 6 → Discuss Tradeoffs","track":"05-On-Demand-Services","text":"# Step 6 → Discuss Tradeoffs ## Goal Architectural decisions & alternatives for Food Delivery ## 1. Menu Storage: SQL (Relational) vs NoSQL (Document) ### Option A: SQL (Tables for","url":"../05-on-demand-services-food-delivery-06-tradeoffs/index.html"},{"title":"Step 1 → Clarify Functional Requirements","track":"05-On-Demand-Services","text":"# Step 1 → Clarify Functional Requirements ## Goal Understand what to build for a Last-Mile Package Delivery Service (like Amazon Flex, Dunzo, Doorman) ## Core Use Cases ### Sender","url":"../05-on-demand-services-package-delivery-01-functional-requirements/index.html"},{"title":"Step 2 → Define Non-Functional Requirements","track":"05-On-Demand-Services","text":"# Step 2 → Define Non-Functional Requirements ## Goal Define quality expectations for Delivery Logistics ## Performance Requirements ### Route Calculation - **Batch Processing:** R","url":"../05-on-demand-services-package-delivery-02-non-functional-requirements/index.html"},{"title":"Step 3 → Estimate Scale","track":"05-On-Demand-Services","text":"# Step 3 → Estimate Scale ## Goal Estimate capacity for Logistics Platform ## Volume Estimation ### Packages - **Daily Packages:** 10 Million. - **Drivers:** 200,000 active/day. - ","url":"../05-on-demand-services-package-delivery-03-scale-estimation/index.html"},{"title":"Step 4 → High Level Design (HLD)","track":"05-On-Demand-Services","text":"# Step 4 → High Level Design (HLD) ## Goal System architecture for Last Mile Logistics ## Architecture Diagram ``` ┌───────────────────────────────┐ │ Driver App (Offline) │ │ (Sca","url":"../05-on-demand-services-package-delivery-04-high-level-design/index.html"},{"title":"Step 5 → Deep Dive Low Level Design (LLD)","track":"05-On-Demand-Services","text":"# Step 5 → Deep Dive Low Level Design (LLD) ## Goal Implementation details for Sync Protocol and Route Optimization ## Offline Sync Protocol (Differential Sync) Driver app behaves ","url":"../05-on-demand-services-package-delivery-05-low-level-design/index.html"},{"title":"Step 6 → Discuss Tradeoffs","track":"05-On-Demand-Services","text":"# Step 6 → Discuss Tradeoffs ## Goal Architectural decisions & alternatives for Logistics ## 1. Route Calculation: Pre-Computed vs Dynamic ### Option A: Fully Dynamic (Ride-Share s","url":"../05-on-demand-services-package-delivery-06-tradeoffs/index.html"},{"title":"Step 1 → Clarify Functional Requirements","track":"05-On-Demand-Services","text":"# Step 1 → Clarify Functional Requirements ## Goal Understand what to build for a Ride Sharing Service (like Uber, Lyft, Grab) ## Core Use Cases ### Rider (Passenger) - **Request R","url":"../05-on-demand-services-ride-sharing-01-functional-requirements/index.html"},{"title":"Step 2 → Define Non-Functional Requirements","track":"05-On-Demand-Services","text":"# Step 2 → Define Non-Functional Requirements ## Goal Define quality expectations for Uber-like Service ## Performance Requirements ### Latency - **Driver Location Update:** < 100m","url":"../05-on-demand-services-ride-sharing-02-non-functional-requirements/index.html"},{"title":"Step 3 → Estimate Scale","track":"05-On-Demand-Services","text":"# Step 3 → Estimate Scale ## Goal Estimate capacity for Uber (Global) ## Traffic Estimation (Location Updates) ### Drivers - **Total Drivers:** 5 Million. - **Active Concurrent:** ","url":"../05-on-demand-services-ride-sharing-03-scale-estimation/index.html"},{"title":"Step 4 → High Level Design (HLD)","track":"05-On-Demand-Services","text":"# Step 4 → High Level Design (HLD) ## Goal System architecture for Ride Hailing ## Architecture Diagram ``` ┌───────────────────────────────┐ ┌───────────────────────────────┐ │ Ri","url":"../05-on-demand-services-ride-sharing-04-high-level-design/index.html"},{"title":"Step 5 → Deep Dive Low Level Design (LLD)","track":"05-On-Demand-Services","text":"# Step 5 → Deep Dive Low Level Design (LLD) ## Goal Implementation details for Geospatial Indexing and Trip State Machine ## Geospatial Indexing (Approaches) ### Option A: SQL (Pos","url":"../05-on-demand-services-ride-sharing-05-low-level-design/index.html"},{"title":"Step 6 → Discuss Tradeoffs","track":"05-On-Demand-Services","text":"# Step 6 → Discuss Tradeoffs ## Goal Architectural decisions & alternatives for Ride Sharing ## 1. Location Storage: Database vs Memory ### Option A: Write to Postgres/Mongo **Pros","url":"../05-on-demand-services-ride-sharing-06-tradeoffs/index.html"},{"title":"Step 1 → Clarify Functional Requirements","track":"06-Cloud-Storage","text":"# Step 1 → Clarify Functional Requirements ## Goal Understand what to build for a Real-time Collaborative Editor (like Google Docs, Notion, Etherpad) ## Core Use Cases ### User Fac","url":"../06-cloud-storage-collab-doc-editing-01-functional-requirements/index.html"},{"title":"Step 2 → Define Non-Functional Requirements","track":"06-Cloud-Storage","text":"# Step 2 → Define Non-Functional Requirements ## Goal Define quality expectations for Google Docs-like Service ## Performance Requirements ### Latency - **Local Echo:** 0ms. (Text ","url":"../06-cloud-storage-collab-doc-editing-02-non-functional-requirements/index.html"},{"title":"Step 3 → Estimate Scale","track":"06-Cloud-Storage","text":"# Step 3 → Estimate Scale ## Goal Estimate capacity for Google Docs ## Traffic Estimation ### Active Documents - **DAU:** 50 Million. - **Concurrent Users:** 5 Million. - **Active ","url":"../06-cloud-storage-collab-doc-editing-03-scale-estimation/index.html"},{"title":"Step 4 → High Level Design (HLD)","track":"06-Cloud-Storage","text":"# Step 4 → High Level Design (HLD) ## Goal System architecture for Real-Time Editor ## Architecture Diagram ``` ┌───────────────┐ ┌───────────────┐ │ User A (Web) │ │ User B (Web) ","url":"../06-cloud-storage-collab-doc-editing-04-high-level-design/index.html"},{"title":"Step 5 → Deep Dive Low Level Design (LLD)","track":"06-Cloud-Storage","text":"# Step 5 → Deep Dive Low Level Design (LLD) ## Goal Implementation details for Operational Transformation (OT) ## The Concurrency Problem Starting Text: \"CAT\" **User A:** `Insert(1","url":"../06-cloud-storage-collab-doc-editing-05-low-level-design/index.html"},{"title":"Step 6 → Discuss Tradeoffs","track":"06-Cloud-Storage","text":"# Step 6 → Discuss Tradeoffs ## Goal Architectural decisions & alternatives for Collab Editing ## 1. Concurrency Algo: OT vs CRDT ### Option A: Operational Transformation (OT) - (G","url":"../06-cloud-storage-collab-doc-editing-06-tradeoffs/index.html"},{"title":"01-functional-requirements.md","track":"06-Cloud-Storage","text":"# 01-functional-requirements.md TODO: Add detailed content for 06-Cloud-Storage/Collaborative-Documents ","url":"../06-cloud-storage-collaborative-documents-01-functional-requirements/index.html"},{"title":"02-non-functional-requirements.md","track":"06-Cloud-Storage","text":"# 02-non-functional-requirements.md TODO: Add detailed content for 06-Cloud-Storage/Collaborative-Documents ","url":"../06-cloud-storage-collaborative-documents-02-non-functional-requirements/index.html"},{"title":"03-scale-estimation.md","track":"06-Cloud-Storage","text":"# 03-scale-estimation.md TODO: Add detailed content for 06-Cloud-Storage/Collaborative-Documents ","url":"../06-cloud-storage-collaborative-documents-03-scale-estimation/index.html"},{"title":"04-high-level-design.md","track":"06-Cloud-Storage","text":"# 04-high-level-design.md TODO: Add detailed content for 06-Cloud-Storage/Collaborative-Documents ","url":"../06-cloud-storage-collaborative-documents-04-high-level-design/index.html"},{"title":"05-low-level-design.md","track":"06-Cloud-Storage","text":"# 05-low-level-design.md TODO: Add detailed content for 06-Cloud-Storage/Collaborative-Documents ","url":"../06-cloud-storage-collaborative-documents-05-low-level-design/index.html"},{"title":"06-tradeoffs.md","track":"06-Cloud-Storage","text":"# 06-tradeoffs.md TODO: Add detailed content for 06-Cloud-Storage/Collaborative-Documents ","url":"../06-cloud-storage-collaborative-documents-06-tradeoffs/index.html"},{"title":"Step 1 → Clarify Functional Requirements","track":"06-Cloud-Storage","text":"# Step 1 → Clarify Functional Requirements ## Goal Understand what to build for a Cloud File Storage & Sync Service (like Dropbox, Google Drive, OneDrive) ## Core Use Cases ### Use","url":"../06-cloud-storage-file-storage-sync-01-functional-requirements/index.html"},{"title":"Step 2 → Define Non-Functional Requirements","track":"06-Cloud-Storage","text":"# Step 2 → Define Non-Functional Requirements ## Goal Define quality expectations for Dropbox-like Service ## Performance Requirements ### Latency - **Upload:** Limited by User Ban","url":"../06-cloud-storage-file-storage-sync-02-non-functional-requirements/index.html"},{"title":"Step 3 → Estimate Scale","track":"06-Cloud-Storage","text":"# Step 3 → Estimate Scale ## Goal Estimate capacity for Dropbox (Global Scale) ## Storage Estimation (Blob Data) ### Usage Patterns - **Users:** 500 Million. - **Avg Storage:** 10 ","url":"../06-cloud-storage-file-storage-sync-03-scale-estimation/index.html"},{"title":"Step 4 → High Level Design (HLD)","track":"06-Cloud-Storage","text":"# Step 4 → High Level Design (HLD) ## Goal System architecture for File Storage Service ## Architecture Diagram ``` ┌───────────────┐ │ Desktop Client│ │ (Watcher/Sync)│ └───────▲─","url":"../06-cloud-storage-file-storage-sync-04-high-level-design/index.html"},{"title":"Step 5 → Deep Dive Low Level Design (LLD)","track":"06-Cloud-Storage","text":"# Step 5 → Deep Dive Low Level Design (LLD) ## Goal Implementation details for Metadata Schema and Sync Algorithm ## Metadata Schema (Sharded SQL) We need to store a Tree Structure","url":"../06-cloud-storage-file-storage-sync-05-low-level-design/index.html"},{"title":"Step 6 → Discuss Tradeoffs","track":"06-Cloud-Storage","text":"# Step 6 → Discuss Tradeoffs ## Goal Architectural decisions & alternatives for File Sync ## 1. Block Size: Small (4KB) vs Large (4MB) ### Option A: Small Blocks (4KB) **Pros:** Ex","url":"../06-cloud-storage-file-storage-sync-06-tradeoffs/index.html"},{"title":"Step 1 → Clarify Functional Requirements","track":"06-Cloud-Storage","text":"# Step 1 → Clarify Functional Requirements ## Goal Understand what to build for a Cloud Photo Storage Service (like Google Photos, iCloud Photos, Flickr) ## Core Use Cases ### User","url":"../06-cloud-storage-photo-storage-01-functional-requirements/index.html"},{"title":"Step 2 → Define Non-Functional Requirements","track":"06-Cloud-Storage","text":"# Step 2 → Define Non-Functional Requirements ## Goal Define quality expectations for Photo Gallery Service ## Performance Requirements ### Latency - **Scroll Performance:** 60fps ","url":"../06-cloud-storage-photo-storage-02-non-functional-requirements/index.html"},{"title":"Step 3 → Estimate Scale","track":"06-Cloud-Storage","text":"# Step 3 → Estimate Scale ## Goal Estimate capacity for Google Photos ## Storage Estimation (The Beast) ### Source Data - **Users:** 1 Billion. - **Photo Size:** 4 MB avg. - **Vide","url":"../06-cloud-storage-photo-storage-03-scale-estimation/index.html"},{"title":"Step 4 → High Level Design (HLD)","track":"06-Cloud-Storage","text":"# Step 4 → High Level Design (HLD) ## Goal System architecture for Photo Storage ## Architecture Diagram ``` ┌───────────────┐ │ Mobile App │ │ (Camera Roll) │ └───────▲───────┘ │ ","url":"../06-cloud-storage-photo-storage-04-high-level-design/index.html"},{"title":"Step 5 → Deep Dive Low Level Design (LLD)","track":"06-Cloud-Storage","text":"# Step 5 → Deep Dive Low Level Design (LLD) ## Goal Implementation details for Geohashing and Storage Lifecycle ## Geohashing for Map View **Requirement:** Show \"Photos on a Map\". ","url":"../06-cloud-storage-photo-storage-05-low-level-design/index.html"},{"title":"Step 6 → Discuss Tradeoffs","track":"06-Cloud-Storage","text":"# Step 6 → Discuss Tradeoffs ## Goal Architectural decisions & alternatives for Photo Storage ## 1. Metadata DB: SQL vs NoSQL ### Option A: SQL (Sharded MySQL) **Pros:** Flexible q","url":"../06-cloud-storage-photo-storage-06-tradeoffs/index.html"},{"title":"01-functional-requirements.md","track":"06-Cloud-Storage","text":"# 01-functional-requirements.md TODO: Add detailed content for 06-Cloud-Storage/Photo-Video-Storage ","url":"../06-cloud-storage-photo-video-storage-01-functional-requirements/index.html"},{"title":"02-non-functional-requirements.md","track":"06-Cloud-Storage","text":"# 02-non-functional-requirements.md TODO: Add detailed content for 06-Cloud-Storage/Photo-Video-Storage ","url":"../06-cloud-storage-photo-video-storage-02-non-functional-requirements/index.html"},{"title":"03-scale-estimation.md","track":"06-Cloud-Storage","text":"# 03-scale-estimation.md TODO: Add detailed content for 06-Cloud-Storage/Photo-Video-Storage ","url":"../06-cloud-storage-photo-video-storage-03-scale-estimation/index.html"},{"title":"04-high-level-design.md","track":"06-Cloud-Storage","text":"# 04-high-level-design.md TODO: Add detailed content for 06-Cloud-Storage/Photo-Video-Storage ","url":"../06-cloud-storage-photo-video-storage-04-high-level-design/index.html"},{"title":"05-low-level-design.md","track":"06-Cloud-Storage","text":"# 05-low-level-design.md TODO: Add detailed content for 06-Cloud-Storage/Photo-Video-Storage ","url":"../06-cloud-storage-photo-video-storage-05-low-level-design/index.html"},{"title":"06-tradeoffs.md","track":"06-Cloud-Storage","text":"# 06-tradeoffs.md TODO: Add detailed content for 06-Cloud-Storage/Photo-Video-Storage ","url":"../06-cloud-storage-photo-video-storage-06-tradeoffs/index.html"},{"title":"Step 1 → Clarify Functional Requirements","track":"07-Communication-Platforms","text":"# Step 1 → Clarify Functional Requirements ## Goal Understand what to build for an Email Service (like Gmail, Outlook, Yahoo Mail) ## Core Use Cases ### User Facing - **Send Email:","url":"../07-communication-platforms-email-service-01-functional-requirements/index.html"},{"title":"Step 2 → Define Non-Functional Requirements","track":"07-Communication-Platforms","text":"# Step 2 → Define Non-Functional Requirements ## Goal Define quality expectations for Gmail-like Service ## Performance Requirements ### Latency - **Web UI:** < 200ms loading Inbox","url":"../07-communication-platforms-email-service-02-non-functional-requirements/index.html"},{"title":"Step 3 → Estimate Scale","track":"07-Communication-Platforms","text":"# Step 3 → Estimate Scale ## Goal Estimate capacity for Global Email Provider ## Storage Estimation ### Daily Ingest - **Users:** 1 Billion. - **Emails Received:** 10/day/user -> 1","url":"../07-communication-platforms-email-service-03-scale-estimation/index.html"},{"title":"Step 4 → High Level Design (HLD)","track":"07-Communication-Platforms","text":"# Step 4 → High Level Design (HLD) ## Goal System architecture for Email Service ## Architecture Diagram ``` ┌───────────────┐ ┌────────────────────┐ │ Web Client │ │ External SMTP","url":"../07-communication-platforms-email-service-04-high-level-design/index.html"},{"title":"Step 5 → Deep Dive Low Level Design (LLD)","track":"07-Communication-Platforms","text":"# Step 5 → Deep Dive Low Level Design (LLD) ## Goal Implementation details for Storage and Spam/Auth mechanisms ## Data Layout (Storage Optimization) **Problem:** Filesystem inodes","url":"../07-communication-platforms-email-service-05-low-level-design/index.html"},{"title":"Step 6 → Discuss Tradeoffs","track":"07-Communication-Platforms","text":"# Step 6 → Discuss Tradeoffs ## Goal Architectural decisions & alternatives for Email ## 1. Protocol: Custom HTTP vs Standard IMAP/POP ### Option A: Standard Only (IMAP) **Pros:** ","url":"../07-communication-platforms-email-service-06-tradeoffs/index.html"},{"title":"Step 1 → Clarify Functional Requirements","track":"07-Communication-Platforms","text":"# Step 1 → Clarify Functional Requirements ## Goal Understand what to build for a Real-Time Messaging App (like WhatsApp, Discord, Slack, Messenger) ## Core Use Cases ### User Faci","url":"../07-communication-platforms-real-time-messaging-01-functional-requirements/index.html"},{"title":"Step 2 → Define Non-Functional Requirements","track":"07-Communication-Platforms","text":"# Step 2 → Define Non-Functional Requirements ## Goal Define quality expectations for WhatsApp/Slack-like Service ## Performance Requirements ### Latency - **Real-Time Delivery:** ","url":"../07-communication-platforms-real-time-messaging-02-non-functional-requirements/index.html"},{"title":"Step 3 → Estimate Scale","track":"07-Communication-Platforms","text":"# Step 3 → Estimate Scale ## Goal Estimate capacity for WhatsApp (Global Scale) ## Traffic Estimation ### User Base - **DAU:** 2 Billion. - **Peak Concurrent Users:** 200 Million (","url":"../07-communication-platforms-real-time-messaging-03-scale-estimation/index.html"},{"title":"Step 4 → High Level Design (HLD)","track":"07-Communication-Platforms","text":"# Step 4 → High Level Design (HLD) ## Goal System architecture for Chat App ## Architecture Diagram ``` ┌───────────────┐ │ Mobile User A │ └───────▲───────┘ │ WebSocket ┌────────▼","url":"../07-communication-platforms-real-time-messaging-04-high-level-design/index.html"},{"title":"Step 5 → Deep Dive Low Level Design (LLD)","track":"07-Communication-Platforms","text":"# Step 5 → Deep Dive Low Level Design (LLD) ## Goal Implementation details for Message Ordering and Group Fan-out ## Message Ordering Model **Problem:** Clock skew. Server A says 1","url":"../07-communication-platforms-real-time-messaging-05-low-level-design/index.html"},{"title":"Step 6 → Discuss Tradeoffs","track":"07-Communication-Platforms","text":"# Step 6 → Discuss Tradeoffs ## Goal Architectural decisions & alternatives for Messaging ## 1. Protocol: WebSocket vs XMPP vs MQTT ### Option A: XMPP (WhatsApp original) **Pros:**","url":"../07-communication-platforms-real-time-messaging-06-tradeoffs/index.html"},{"title":"Step 1 → Clarify Functional Requirements","track":"07-Communication-Platforms","text":"# Step 1 → Clarify Functional Requirements ## Goal Understand what to build for a Video Conferencing App (like Zoom, Google Meet, Microsoft Teams) ## Core Use Cases ### User Facing","url":"../07-communication-platforms-video-conferencing-01-functional-requirements/index.html"},{"title":"Step 2 → Define Non-Functional Requirements","track":"07-Communication-Platforms","text":"# Step 2 → Define Non-Functional Requirements ## Goal Define quality expectations for Zoom-like Service ## Performance Requirements ### Latency - **Delay:** < 150ms preferred. Maxi","url":"../07-communication-platforms-video-conferencing-02-non-functional-requirements/index.html"},{"title":"Step 3 → Estimate Scale","track":"07-Communication-Platforms","text":"# Step 3 → Estimate Scale ## Goal Estimate capacity for global Zoom infrastructure ## Traffic Estimation ### Volume - **Concurrent Meetings:** 1 Million. - **Avg Participants:** 5.","url":"../07-communication-platforms-video-conferencing-03-scale-estimation/index.html"},{"title":"Step 4 → High Level Design (HLD)","track":"07-Communication-Platforms","text":"# Step 4 → High Level Design (HLD) ## Goal System architecture for Video Conferencing ## Architecture Diagram ``` ┌───────────────┐ ┌───────────────┐ │ User A (Host) │ │ User B (Gu","url":"../07-communication-platforms-video-conferencing-04-high-level-design/index.html"},{"title":"Step 5 → Deep Dive Low Level Design (LLD)","track":"07-Communication-Platforms","text":"# Step 5 → Deep Dive Low Level Design (LLD) ## Goal Implementation details for WebRTC and Network Traversal ## Dealing with Firewalls (NAT Traversal) Direct P2P/UDP is blocked by m","url":"../07-communication-platforms-video-conferencing-05-low-level-design/index.html"},{"title":"Step 6 → Discuss Tradeoffs","track":"07-Communication-Platforms","text":"# Step 6 → Discuss Tradeoffs ## Goal Architectural decisions & alternatives for Video Conferencing ## 1. Network Topology: P2P Mesg vs MCU vs SFU ### Option A: Mesh (P2P) Every cli","url":"../07-communication-platforms-video-conferencing-06-tradeoffs/index.html"},{"title":"Step 1 → Clarify Functional Requirements","track":"08-Content-Platforms","text":"# Step 1 → Clarify Functional Requirements ## Goal Understand what to build for a Blogging / Newsletter Platform (like Medium, Substack, WordPress) ## Core Use Cases ### Author Fac","url":"../08-content-platforms-blogging-platform-01-functional-requirements/index.html"},{"title":"Step 2 → Define Non-Functional Requirements","track":"08-Content-Platforms","text":"# Step 2 → Define Non-Functional Requirements ## Goal Define quality expectations for Medium/Substack-like Service ## Performance Requirements ### Latency - **Page Load:** < 1s (LC","url":"../08-content-platforms-blogging-platform-02-non-functional-requirements/index.html"},{"title":"Step 3 → Estimate Scale","track":"08-Content-Platforms","text":"# Step 3 → Estimate Scale ## Goal Estimate capacity for Medium ## Storage Estimation ### Posts - **Count:** 100M posts. - **Size:** 10KB JSON + 500KB Images (Avg). - **Total:** 50T","url":"../08-content-platforms-blogging-platform-03-scale-estimation/index.html"},{"title":"Step 4 → High Level Design (HLD)","track":"08-Content-Platforms","text":"# Step 4 → High Level Design (HLD) ## Goal System architecture for Publishing Platform ## Architecture Diagram ``` ┌───────────────┐ ┌───────────────┐ │ Author │ │ Reader │ └──────","url":"../08-content-platforms-blogging-platform-04-high-level-design/index.html"},{"title":"Step 5 → Deep Dive Low Level Design (LLD)","track":"08-Content-Platforms","text":"# Step 5 → Deep Dive Low Level Design (LLD) ## Goal Implementation details for Rich Text Storage and Email Burst ## Rich Text Storage: Block-Based Content Storing HTML (`<p>Hello<b","url":"../08-content-platforms-blogging-platform-05-low-level-design/index.html"},{"title":"Step 6 → Discuss Tradeoffs","track":"08-Content-Platforms","text":"# Step 6 → Discuss Tradeoffs ## Goal Architectural decisions & alternatives for Blogging ## 1. Rendering: CSR vs SSR vs SSG ### Option A: SSR (Server Side Rendering) **Pros:** Grea","url":"../08-content-platforms-blogging-platform-06-tradeoffs/index.html"},{"title":"Step 1 → Clarify Functional Requirements","track":"08-Content-Platforms","text":"# Step 1 → Clarify Functional Requirements ## Goal Understand what to build for a News Aggregator / Social News Site (like Reddit, Hacker News, Digg) ## Core Use Cases ### User Fac","url":"../08-content-platforms-news-aggregator-01-functional-requirements/index.html"},{"title":"Step 2 → Define Non-Functional Requirements","track":"08-Content-Platforms","text":"# Step 2 → Define Non-Functional Requirements ## Goal Define quality expectations for Reddit-like Service ## Performance Requirements ### Latency - **Feed Load:** < 200ms (Must fee","url":"../08-content-platforms-news-aggregator-02-non-functional-requirements/index.html"},{"title":"Step 3 → Estimate Scale","track":"08-Content-Platforms","text":"# Step 3 → Estimate Scale ## Goal Estimate capacity for Reddit ## Storage Estimation ### Posts - **Posts:** 1M / day. - **Size:** 2KB (Text + Metadata). - **Total:** 2GB / day. (Ti","url":"../08-content-platforms-news-aggregator-03-scale-estimation/index.html"},{"title":"Step 4 → High Level Design (HLD)","track":"08-Content-Platforms","text":"# Step 4 → High Level Design (HLD) ## Goal System architecture for Reddit ## Architecture Diagram ``` ┌───────────────┐ │ User (Web/App)│ └───────▲───────┘ │ ┌────────▼─────────┐ │","url":"../08-content-platforms-news-aggregator-04-high-level-design/index.html"},{"title":"Step 5 → Deep Dive Low Level Design (LLD)","track":"08-Content-Platforms","text":"# Step 5 → Deep Dive Low Level Design (LLD) ## Goal Implementation details for Ranking and Comment Trees ## Ranking Algorithm (Hacker News / Reddit) **Hacker News Gravity:** $$Scor","url":"../08-content-platforms-news-aggregator-05-low-level-design/index.html"},{"title":"Step 6 → Discuss Tradeoffs","track":"08-Content-Platforms","text":"# Step 6 → Discuss Tradeoffs ## Goal Architectural decisions & alternatives for News Aggregator ## 1. Comment Consistency: Strong vs Eventual ### Option A: Eventual (DynamoDB) **Pr","url":"../08-content-platforms-news-aggregator-06-tradeoffs/index.html"},{"title":"Step 1 → Clarify Functional Requirements","track":"08-Content-Platforms","text":"# Step 1 → Clarify Functional Requirements ## Goal Understand what to build for a User Generated Content (UGC) Video Platform (like YouTube, TikTok, Vimeo) ## Core Use Cases ### Cr","url":"../08-content-platforms-user-generated-video-01-functional-requirements/index.html"},{"title":"Step 2 → Define Non-Functional Requirements","track":"08-Content-Platforms","text":"# Step 2 → Define Non-Functional Requirements ## Goal Define quality expectations for YouTube-like Service ## Performance Requirements ### Latency - **Playback Start (TTFB):** < 2s","url":"../08-content-platforms-user-generated-video-02-non-functional-requirements/index.html"},{"title":"Step 3 → Estimate Scale","track":"08-Content-Platforms","text":"# Step 3 → Estimate Scale ## Goal Estimate capacity for YouTube (The biggest scaler) ## Storage Estimation ### Upload Volume - **Statistic:** 500 hours uploaded / minute. - **Maste","url":"../08-content-platforms-user-generated-video-03-scale-estimation/index.html"},{"title":"Step 4 → High Level Design (HLD)","track":"08-Content-Platforms","text":"# Step 4 → High Level Design (HLD) ## Goal System architecture for Video Upload and Distribution ## Architecture Diagram ``` ┌───────────────┐ ┌───────────────┐ │ Creator │ │ Viewe","url":"../08-content-platforms-user-generated-video-04-high-level-design/index.html"},{"title":"Step 5 → Deep Dive Low Level Design (LLD)","track":"08-Content-Platforms","text":"# Step 5 → Deep Dive Low Level Design (LLD) ## Goal Implementation details for Transcoding DAG and Optimization ## Directed Acyclic Graph (DAG) for Video Video processing is not li","url":"../08-content-platforms-user-generated-video-05-low-level-design/index.html"},{"title":"Step 6 → Discuss Tradeoffs","track":"08-Content-Platforms","text":"# Step 6 → Discuss Tradeoffs ## Goal Architectural decisions & alternatives for UGC Platform ## 1. Encoding: Hardware (ASIC) vs Software (CPU/GPU) ### Option A: Software (CPU - x26","url":"../08-content-platforms-user-generated-video-06-tradeoffs/index.html"},{"title":"Step 1 → Clarify Functional Requirements","track":"09-Financial-Services","text":"# Step 1 → Clarify Functional Requirements ## Goal Understand what to build for a Digital Wallet (like Paytm, Venmo, CashApp, Alipay) ## Core Use Cases ### User Facing - **Add Mone","url":"../09-financial-services-digital-wallet-01-functional-requirements/index.html"},{"title":"Step 2 → Define Non-Functional Requirements","track":"09-Financial-Services","text":"# Step 2 → Define Non-Functional Requirements ## Goal Define quality expectations for Venmo-like Service ## Performance Requirements ### Latency - **P2P Transfer:** < 200ms (Intern","url":"../09-financial-services-digital-wallet-02-non-functional-requirements/index.html"},{"title":"Step 3 → Estimate Scale","track":"09-Financial-Services","text":"# Step 3 → Estimate Scale ## Goal Estimate capacity for Paytm/Alipay ## Traffic Estimation ### Transactions - **Users:** 100 Million. - **Txn/User:** 1 per day avg. - **Total:** 10","url":"../09-financial-services-digital-wallet-03-scale-estimation/index.html"},{"title":"Step 4 → High Level Design (HLD)","track":"09-Financial-Services","text":"# Step 4 → High Level Design (HLD) ## Goal System architecture for Wallet System ## Architecture Diagram ``` ┌───────────────┐ │ User App │ └───────▲───────┘ │ ┌────────▼─────────┐","url":"../09-financial-services-digital-wallet-04-high-level-design/index.html"},{"title":"Step 5 → Deep Dive Low Level Design (LLD)","track":"09-Financial-Services","text":"# Step 5 → Deep Dive Low Level Design (LLD) ## Goal Implementation details for Hotspot Handling and Double Entry ## 1. Handling Merchant Hotspots (High Concurrency) **Problem:** 10","url":"../09-financial-services-digital-wallet-05-low-level-design/index.html"},{"title":"Step 6 → Discuss Tradeoffs","track":"09-Financial-Services","text":"# Step 6 → Discuss Tradeoffs ## Goal Architectural decisions & alternatives for Wallet ## 1. Consistency: ACID vs Base ### Option A: Eventual Consistency (NoSQL) **Pros:** Fast. **","url":"../09-financial-services-digital-wallet-06-tradeoffs/index.html"},{"title":"Step 1 → Clarify Functional Requirements","track":"09-Financial-Services","text":"# Step 1 → Clarify Functional Requirements ## Goal Understand what to build for a Payment Gateway (like Stripe, PayPal, Razorpay) ## Core Use Cases ### Merchant Facing - **Checkout","url":"../09-financial-services-payment-gateway-01-functional-requirements/index.html"},{"title":"Step 2 → Define Non-Functional Requirements","track":"09-Financial-Services","text":"# Step 2 → Define Non-Functional Requirements ## Goal Define quality expectations for Stripe-like Service ## Performance Requirements ### Latency - **API Response:** < 500ms (Inter","url":"../09-financial-services-payment-gateway-02-non-functional-requirements/index.html"},{"title":"Step 3 → Estimate Scale","track":"09-Financial-Services","text":"# Step 3 → Estimate Scale ## Goal Estimate capacity for a Major Gateway ## Transaction Volume ### Daily Load - **Transactions:** 10 Million / day. - **TPS (Avg):** 10M / 86400 ≈ **","url":"../09-financial-services-payment-gateway-03-scale-estimation/index.html"},{"title":"Step 4 → High Level Design (HLD)","track":"09-Financial-Services","text":"# Step 4 → High Level Design (HLD) ## Goal System architecture for Payment Processing ## Architecture Diagram ``` ┌───────────────┐ │ Merchant Srvr │ └───────▲───────┘ │ POST /char","url":"../09-financial-services-payment-gateway-04-high-level-design/index.html"},{"title":"Step 5 → Deep Dive Low Level Design (LLD)","track":"09-Financial-Services","text":"# Step 5 → Deep Dive Low Level Design (LLD) ## Goal Implementation details for Idempotency and Distributed Locking ## 1. Idempotency Implementation **Challenge:** preventing \"Doubl","url":"../09-financial-services-payment-gateway-05-low-level-design/index.html"},{"title":"Step 6 → Discuss Tradeoffs","track":"09-Financial-Services","text":"# Step 6 → Discuss Tradeoffs ## Goal Architectural decisions & alternatives for Payments ## 1. Database: SQL (ACID) vs NoSQL ### Option A: NoSQL (DynamoDB/Cassandra) **Pros:** Infi","url":"../09-financial-services-payment-gateway-06-tradeoffs/index.html"},{"title":"Step 1 → Clarify Functional Requirements","track":"09-Financial-Services","text":"# Step 1 → Clarify Functional Requirements ## Goal Understand what to build for a Stock Trading Platform (like Robinhood, Zerodha, Coinbase) ## Core Use Cases ### User Facing - **V","url":"../09-financial-services-trading-platform-01-functional-requirements/index.html"},{"title":"Step 2 → Define Non-Functional Requirements","track":"09-Financial-Services","text":"# Step 2 → Define Non-Functional Requirements ## Goal Define quality expectations for Zerodha-like Service ## Performance Requirements ### Latency - **Ticker Broadcast:** < 200ms f","url":"../09-financial-services-trading-platform-02-non-functional-requirements/index.html"},{"title":"Step 3 → Estimate Scale","track":"09-Financial-Services","text":"# Step 3 → Estimate Scale ## Goal Estimate capacity for Trading App ## Traffic Estimation ### User Base - **Total:** 10 Million. - **Active:** 1 Million (Concurrent at Open). ### O","url":"../09-financial-services-trading-platform-03-scale-estimation/index.html"},{"title":"Step 4 → High Level Design (HLD)","track":"09-Financial-Services","text":"# Step 4 → High Level Design (HLD) ## Goal System architecture for Brokerage ## Architecture Diagram ``` ┌───────────────┐ │ User App │ └───────▲───────┘ │ WS / Rest ┌────────▼────","url":"../09-financial-services-trading-platform-04-high-level-design/index.html"},{"title":"Step 5 → Deep Dive Low Level Design (LLD)","track":"09-Financial-Services","text":"# Step 5 → Deep Dive Low Level Design (LLD) ## Goal Implementation details for RMS and Ticker Fan-out ## 1. Risk Management System (RMS) **Problem:** Checking DB balance takes 10ms","url":"../09-financial-services-trading-platform-05-low-level-design/index.html"},{"title":"Step 6 → Discuss Tradeoffs","track":"09-Financial-Services","text":"# Step 6 → Discuss Tradeoffs ## Goal Architectural decisions & alternatives for Trading ## 1. Decimal Precision ### Option A: Float/Double **Pros:** Native hardware support. Fast. ","url":"../09-financial-services-trading-platform-06-tradeoffs/index.html"},{"title":"Step 1 → Clarify Functional Requirements","track":"10-Gaming-Platforms","text":"# Step 1 → Clarify Functional Requirements ## Goal Understand what to build for a Cloud Gaming Platform (like Google Stadia, NVIDIA GeForce Now, Xbox Cloud) ## Core Use Cases ### U","url":"../10-gaming-platforms-cloud-gaming-01-functional-requirements/index.html"},{"title":"Step 2 → Define Non-Functional Requirements","track":"10-Gaming-Platforms","text":"# Step 2 → Define Non-Functional Requirements ## Goal Define quality expectations for Stadia-like System ## Performance Requirements ### Latency Budget (Total 100ms) - **Input:** 5","url":"../10-gaming-platforms-cloud-gaming-02-non-functional-requirements/index.html"},{"title":"Step 3 → Estimate Scale","track":"10-Gaming-Platforms","text":"# Step 3 → Estimate Scale ## Goal Estimate capacity for a Global Streaming Service ## Compute Estimation ### GPU Fleet - **Users:** 1 Million Subscribers. - **Concurrency:** 10% pe","url":"../10-gaming-platforms-cloud-gaming-03-scale-estimation/index.html"},{"title":"Step 4 → High Level Design (HLD)","track":"10-Gaming-Platforms","text":"# Step 4 → High Level Design (HLD) ## Goal System architecture for Remote Rendering ## Architecture Diagram ``` ┌───────────────┐ │ User (Client) │ │ (Decoder) │ └───────▲───────┘ ","url":"../10-gaming-platforms-cloud-gaming-04-high-level-design/index.html"},{"title":"Step 5 → Deep Dive Low Level Design (LLD)","track":"10-Gaming-Platforms","text":"# Step 5 → Deep Dive Low Level Design (LLD) ## Goal Implementation details for Video Pipeline and Congestion Control ## 1. Zero-Copy Pipeline **Problem:** Copying a 4K Frame from G","url":"../10-gaming-platforms-cloud-gaming-05-low-level-design/index.html"},{"title":"Step 6 → Discuss Tradeoffs","track":"10-Gaming-Platforms","text":"# Step 6 → Discuss Tradeoffs ## Goal Architectural decisions & alternatives for Cloud Gaming ## 1. Protocol: UDP (WebRTC) vs TCP ### Option A: TCP / HTTP (HLS) **Pros:** Easy, work","url":"../10-gaming-platforms-cloud-gaming-06-tradeoffs/index.html"},{"title":"Step 1 → Clarify Functional Requirements","track":"10-Gaming-Platforms","text":"# Step 1 → Clarify Functional Requirements ## Goal Understand what to build for a Global Leaderboard System (Gaming, Sales, Fitness) ## Core Use Cases ### User Facing - **Submit Sc","url":"../10-gaming-platforms-leaderboard-system-01-functional-requirements/index.html"},{"title":"Step 2 → Define Non-Functional Requirements","track":"10-Gaming-Platforms","text":"# Step 2 → Define Non-Functional Requirements ## Goal Define quality expectations for Ranking Service ## Performance Requirements ### Latency - **Write (Update Score):** < 50ms. - ","url":"../10-gaming-platforms-leaderboard-system-02-non-functional-requirements/index.html"},{"title":"Step 3 → Estimate Scale","track":"10-Gaming-Platforms","text":"# Step 3 → Estimate Scale ## Goal Estimate capability for Global High Scores ## Storage Estimation ### Entry Size - **UserID:** UUID (16 bytes) or Int64 (8 bytes). Let's use 64-bit","url":"../10-gaming-platforms-leaderboard-system-03-scale-estimation/index.html"},{"title":"Step 4 → High Level Design (HLD)","track":"10-Gaming-Platforms","text":"# Step 4 → High Level Design (HLD) ## Goal System architecture for Ranking ## Architecture Diagram ``` ┌───────────────┐ │ User (Game) │ └───────▲───────┘ │ ┌────────▼─────────┐ │ ","url":"../10-gaming-platforms-leaderboard-system-04-high-level-design/index.html"},{"title":"Step 5 → Deep Dive Low Level Design (LLD)","track":"10-Gaming-Platforms","text":"# Step 5 → Deep Dive Low Level Design (LLD) ## Goal Implementation details for Sharding and Tie-Breaking ## 1. Global Leaderboard Sharding (The Hard Problem) If we have 1 Billion U","url":"../10-gaming-platforms-leaderboard-system-05-low-level-design/index.html"},{"title":"Step 6 → Discuss Tradeoffs","track":"10-Gaming-Platforms","text":"# Step 6 → Discuss Tradeoffs ## Goal Architectural decisions & alternatives for Rankings ## 1. DB Choice: Redis vs SQL ### Option A: SQL (`ORDER BY score DESC`) **Pros:** Easy. ACI","url":"../10-gaming-platforms-leaderboard-system-06-tradeoffs/index.html"},{"title":"01-functional-requirements.md","track":"10-Gaming-Platforms","text":"# 01-functional-requirements.md TODO: Add detailed content for 10-Gaming-Platforms/Mobile-Game-Backend ","url":"../10-gaming-platforms-mobile-game-backend-01-functional-requirements/index.html"},{"title":"02-non-functional-requirements.md","track":"10-Gaming-Platforms","text":"# 02-non-functional-requirements.md TODO: Add detailed content for 10-Gaming-Platforms/Mobile-Game-Backend ","url":"../10-gaming-platforms-mobile-game-backend-02-non-functional-requirements/index.html"},{"title":"03-scale-estimation.md","track":"10-Gaming-Platforms","text":"# 03-scale-estimation.md TODO: Add detailed content for 10-Gaming-Platforms/Mobile-Game-Backend ","url":"../10-gaming-platforms-mobile-game-backend-03-scale-estimation/index.html"},{"title":"04-high-level-design.md","track":"10-Gaming-Platforms","text":"# 04-high-level-design.md TODO: Add detailed content for 10-Gaming-Platforms/Mobile-Game-Backend ","url":"../10-gaming-platforms-mobile-game-backend-04-high-level-design/index.html"},{"title":"05-low-level-design.md","track":"10-Gaming-Platforms","text":"# 05-low-level-design.md TODO: Add detailed content for 10-Gaming-Platforms/Mobile-Game-Backend ","url":"../10-gaming-platforms-mobile-game-backend-05-low-level-design/index.html"},{"title":"06-tradeoffs.md","track":"10-Gaming-Platforms","text":"# 06-tradeoffs.md TODO: Add detailed content for 10-Gaming-Platforms/Mobile-Game-Backend ","url":"../10-gaming-platforms-mobile-game-backend-06-tradeoffs/index.html"},{"title":"Step 1 → Clarify Functional Requirements","track":"10-Gaming-Platforms","text":"# Step 1 → Clarify Functional Requirements ## Goal Understand what to build for a Multiplayer Online Game (FPS like COD/CS:GO or MOBA like LoL) ## Core Use Cases ### Gameplay - **M","url":"../10-gaming-platforms-multiplayer-online-game-01-functional-requirements/index.html"},{"title":"Step 2 → Define Non-Functional Requirements","track":"10-Gaming-Platforms","text":"# Step 2 → Define Non-Functional Requirements ## Goal Define quality expectations for Competitive Gaming ## Performance Requirements ### Latency - **End-to-End:** < 50ms (Ideal). <","url":"../10-gaming-platforms-multiplayer-online-game-02-non-functional-requirements/index.html"},{"title":"Step 3 → Estimate Scale","track":"10-Gaming-Platforms","text":"# Step 3 → Estimate Scale ## Goal Estimate capacity for Fortnite/PUBG ## Traffic Estimation ### Users - **CCU:** 1 Million concurrent players. - **Match Size:** 100 Players (Battle","url":"../10-gaming-platforms-multiplayer-online-game-03-scale-estimation/index.html"},{"title":"Step 4 → High Level Design (HLD)","track":"10-Gaming-Platforms","text":"# Step 4 → High Level Design (HLD) ## Goal System architecture for Online Gaming ## Architecture Diagram ``` ┌───────────────┐ │ Player Client │ └───────▲───────┘ │ UDP (Game) ├───","url":"../10-gaming-platforms-multiplayer-online-game-04-high-level-design/index.html"},{"title":"Step 5 → Deep Dive Low Level Design (LLD)","track":"10-Gaming-Platforms","text":"# Step 5 → Deep Dive Low Level Design (LLD) ## Goal Implementation details for Netcode and Lag Compensation ## 1. Network Protocol (Reliable UDP) **Problem:** UDP packet loss happe","url":"../10-gaming-platforms-multiplayer-online-game-05-low-level-design/index.html"},{"title":"Step 6 → Discuss Tradeoffs","track":"10-Gaming-Platforms","text":"# Step 6 → Discuss Tradeoffs ## Goal Architectural decisions & alternatives for Gaming ## 1. Protocol: UDP vs TCP ### Option A: TCP **Pros:** Easy. Reliable. Ordered. **Cons:** **H","url":"../10-gaming-platforms-multiplayer-online-game-06-tradeoffs/index.html"},{"title":"Step 1 → Clarify Functional Requirements","track":"11-Booking-Reservation","text":"# Step 1 → Clarify Functional Requirements ## Goal Understand what to build for an Event Ticketing System (like Ticketmaster, BookMyShow, Eventbrite) ## Core Use Cases ### User Fac","url":"../11-booking-reservation-event-ticketing-01-functional-requirements/index.html"},{"title":"Step 2 → Define Non-Functional Requirements","track":"11-Booking-Reservation","text":"# Step 2 → Define Non-Functional Requirements ## Goal Define quality expectations for Ticketmaster-like Service ## Performance Requirements ### Latency - **Normal Load:** < 200ms. ","url":"../11-booking-reservation-event-ticketing-02-non-functional-requirements/index.html"},{"title":"Step 3 → Estimate Scale","track":"11-Booking-Reservation","text":"# Step 3 → Estimate Scale ## Goal Estimate capacity for a Mega Event ## Scenario: Stadium Concert ### Inventory - **Seats:** 100,000. - **State:** Each seat has state (Free, Held, ","url":"../11-booking-reservation-event-ticketing-03-scale-estimation/index.html"},{"title":"Step 4 → High Level Design (HLD)","track":"11-Booking-Reservation","text":"# Step 4 → High Level Design (HLD) ## Goal System architecture for Ticketmaster ## Architecture Diagram ``` ┌───────────────┐ │ User (1M+) │ └───────▲───────┘ │ ┌────────▼─────────","url":"../11-booking-reservation-event-ticketing-04-high-level-design/index.html"},{"title":"Step 5 → Deep Dive Low Level Design (LLD)","track":"11-Booking-Reservation","text":"# Step 5 → Deep Dive Low Level Design (LLD) ## Goal Implementation details for Virtual Queue and Seat Maps ## 1. Virtual Waiting Room (Net-Wait) **Architecture:** - **State:** Stor","url":"../11-booking-reservation-event-ticketing-05-low-level-design/index.html"},{"title":"Step 6 → Discuss Tradeoffs","track":"11-Booking-Reservation","text":"# Step 6 → Discuss Tradeoffs ## Goal Architectural decisions & alternatives for Ticketing ## 1. Locking: Database vs Redis ### Option A: DB Row Lock (`SELECT FOR UPDATE`) **Pros:**","url":"../11-booking-reservation-event-ticketing-06-tradeoffs/index.html"},{"title":"Step 1 → Clarify Functional Requirements","track":"11-Booking-Reservation","text":"# Step 1 → Clarify Functional Requirements ## Goal Understand what to build for an Airline Booking System (like Skyscanner, Expedia, or an Airline Direct site) ## Core Use Cases ##","url":"../11-booking-reservation-flight-booking-01-functional-requirements/index.html"},{"title":"Step 2 → Define Non-Functional Requirements","track":"11-Booking-Reservation","text":"# Step 2 → Define Non-Functional Requirements ## Goal Define quality expectations for Airline System ## Performance Requirements ### Latency - **Search:** < 1-2s. (Graph traversal ","url":"../11-booking-reservation-flight-booking-02-non-functional-requirements/index.html"},{"title":"Step 3 → Estimate Scale","track":"11-Booking-Reservation","text":"# Step 3 → Estimate Scale ## Goal Estimate capacity for a Major Airline (e.g., Delta) ## Inventory Estimation ### Flights - **Daily Flights:** 5,000. - **Days:** 330 days (Window).","url":"../11-booking-reservation-flight-booking-03-scale-estimation/index.html"},{"title":"Step 4 → High Level Design (HLD)","track":"11-Booking-Reservation","text":"# Step 4 → High Level Design (HLD) ## Goal System architecture for Airline Host ## Architecture Diagram ``` ┌───────────────┐ │ User / OTA │ └───────▲───────┘ │ ┌────────▼─────────","url":"../11-booking-reservation-flight-booking-04-high-level-design/index.html"},{"title":"Step 5 → Deep Dive Low Level Design (LLD)","track":"11-Booking-Reservation","text":"# Step 5 → Deep Dive Low Level Design (LLD) ## Goal Implementation details for Routing and Seat Maps ## 1. Route Finding (Graph) **Nodes:** Airports. **Edges:** Flights. **Problem:","url":"../11-booking-reservation-flight-booking-05-low-level-design/index.html"},{"title":"Step 6 → Discuss Tradeoffs","track":"11-Booking-Reservation","text":"# Step 6 → Discuss Tradeoffs ## Goal Architectural decisions & alternatives for Airline ## 1. Search: Pre-Computed vs Real-Time ### Option A: Real-Time Graph Search **Pros:** Accur","url":"../11-booking-reservation-flight-booking-06-tradeoffs/index.html"},{"title":"Step 1 → Clarify Functional Requirements","track":"11-Booking-Reservation","text":"# Step 1 → Clarify Functional Requirements ## Goal Understand what to build for a Hotel Booking Platform (like Airbnb, Booking.com, Marriott) ## Core Use Cases ### Guest Facing - *","url":"../11-booking-reservation-hotel-booking-01-functional-requirements/index.html"},{"title":"Step 2 → Define Non-Functional Requirements","track":"11-Booking-Reservation","text":"# Step 2 → Define Non-Functional Requirements ## Goal Define quality expectations for Booking.com-like Service ## Performance Requirements ### Latency - **Search:** < 500ms (Comple","url":"../11-booking-reservation-hotel-booking-02-non-functional-requirements/index.html"},{"title":"Step 3 → Estimate Scale","track":"11-Booking-Reservation","text":"# Step 3 → Estimate Scale ## Goal Estimate capacity for a Top Tier OTA (Online Travel Agent) ## Traffic Estimation ### Inventory - **Hotels:** 1 Million. - **Rooms/Hotel:** Avg 50.","url":"../11-booking-reservation-hotel-booking-03-scale-estimation/index.html"},{"title":"Step 4 → High Level Design (HLD)","track":"11-Booking-Reservation","text":"# Step 4 → High Level Design (HLD) ## Goal System architecture for OTA ## Architecture Diagram ``` ┌───────────────┐ │ User (Web/App)│ └───────▲───────┘ │ ┌────────▼─────────┐ │ AP","url":"../11-booking-reservation-hotel-booking-04-high-level-design/index.html"},{"title":"Step 5 → Deep Dive Low Level Design (LLD)","track":"11-Booking-Reservation","text":"# Step 5 → Deep Dive Low Level Design (LLD) ## Goal Implementation details for Inventory Management and Concurrency ## 1. Inventory Database Schema Stupid Approach: One row per boo","url":"../11-booking-reservation-hotel-booking-05-low-level-design/index.html"},{"title":"Step 6 → Discuss Tradeoffs","track":"11-Booking-Reservation","text":"# Step 6 → Discuss Tradeoffs ## Goal Architectural decisions & alternatives for Booking ## 1. Database: SQL vs NoSQL ### Option A: NoSQL (Cassandra/Dynamo) **Pros:** Scale. **Cons:","url":"../11-booking-reservation-hotel-booking-06-tradeoffs/index.html"},{"title":"Step 1 → Clarify Functional Requirements","track":"12-Analytics-Monitoring","text":"# Step 1 → Clarify Functional Requirements ## Goal Understand what to build for an APM System (like Datadog, New Relic, Prometheus) ## Core Use Cases ### Telemetry Types - **Metric","url":"../12-analytics-monitoring-apm-observability-01-functional-requirements/index.html"},{"title":"Step 2 → Define Non-Functional Requirements","track":"12-Analytics-Monitoring","text":"# Step 2 → Define Non-Functional Requirements ## Goal Define quality expectations for Monitoring System ## Performance Requirements ### Latency - **Ingestion:** Fast ACK to Agent. ","url":"../12-analytics-monitoring-apm-observability-02-non-functional-requirements/index.html"},{"title":"Step 3 → Estimate Scale","track":"12-Analytics-Monitoring","text":"# Step 3 → Estimate Scale ## Goal Estimate capacity for Monitoring 10k Hosts ## Metrics Estimation ### Volume - **Hosts:** 10,000. - **Metrics/Host:** 1,000 (CPU, Mem, Disk, Net, A","url":"../12-analytics-monitoring-apm-observability-03-scale-estimation/index.html"},{"title":"Step 4 → High Level Design (HLD)","track":"12-Analytics-Monitoring","text":"# Step 4 → High Level Design (HLD) ## Goal System architecture for Datadog-like Platform ## Architecture Diagram ``` ┌───────────────┐ │ App Servers │ │ (Sidecar Agt) │ └───────▲──","url":"../12-analytics-monitoring-apm-observability-04-high-level-design/index.html"},{"title":"Step 5 → Deep Dive Low Level Design (LLD)","track":"12-Analytics-Monitoring","text":"# Step 5 → Deep Dive Low Level Design (LLD) ## Goal Implementation details for Distributed Tracing and TSDB Storage ## 1. Distributed Tracing (Span Context) **Problem:** How to lin","url":"../12-analytics-monitoring-apm-observability-05-low-level-design/index.html"},{"title":"Step 6 → Discuss Tradeoffs","track":"12-Analytics-Monitoring","text":"# Step 6 → Discuss Tradeoffs ## Goal Architectural decisions & alternatives for Observability ## 1. Sampling: Head vs Tail ### Option A: Head Sampling (Random 1%) **Pros:** Cheap. ","url":"../12-analytics-monitoring-apm-observability-06-tradeoffs/index.html"},{"title":"Step 1 → Clarify Functional Requirements","track":"12-Analytics-Monitoring","text":"# Step 1 → Clarify Functional Requirements ## Goal Understand what to build for a Business Intelligence (BI) Platform (like Tableau, PowerBI, Looker) ## Core Use Cases ### User Fac","url":"../12-analytics-monitoring-business-intelligence-01-functional-requirements/index.html"},{"title":"Step 2 → Define Non-Functional Requirements","track":"12-Analytics-Monitoring","text":"# Step 2 → Define Non-Functional Requirements ## Goal Define quality expectations for BI Tool ## Performance Requirements ### Latency - **Direct Query:** Depends on DB. System over","url":"../12-analytics-monitoring-business-intelligence-02-non-functional-requirements/index.html"},{"title":"Step 3 → Estimate Scale","track":"12-Analytics-Monitoring","text":"# Step 3 → Estimate Scale ## Goal Estimate capacity for Enterprise BI ## Data Size ### Extracts (In-Memory) - **Dataset:** 100 Million Rows. - **Columns:** 10 Columns really needed","url":"../12-analytics-monitoring-business-intelligence-03-scale-estimation/index.html"},{"title":"Step 4 → High Level Design (HLD)","track":"12-Analytics-Monitoring","text":"# Step 4 → High Level Design (HLD) ## Goal System architecture for Reporting Platform ## Architecture Diagram ``` ┌───────────────┐ │ Browser (App) │ └───────▲───────┘ │ JSON / Web","url":"../12-analytics-monitoring-business-intelligence-04-high-level-design/index.html"},{"title":"Step 5 → Deep Dive Low Level Design (LLD)","track":"12-Analytics-Monitoring","text":"# Step 5 → Deep Dive Low Level Design (LLD) ## Goal Implementation details for Semantic Layer and Caching ## 1. The Semantic Layer / Query Translation **Problem:** User drags \"Sale","url":"../12-analytics-monitoring-business-intelligence-05-low-level-design/index.html"},{"title":"Step 6 → Discuss Tradeoffs","track":"12-Analytics-Monitoring","text":"# Step 6 → Discuss Tradeoffs ## Goal Architectural decisions & alternatives for BI ## 1. Data Access: Live vs Extract ### Option A: Live Connection **Pros:** Real-time. No data dup","url":"../12-analytics-monitoring-business-intelligence-06-tradeoffs/index.html"},{"title":"Step 1 → Clarify Functional Requirements","track":"12-Analytics-Monitoring","text":"# Step 1 → Clarify Functional Requirements ## Goal Understand what to build for a Web Analytics Platform (like Google Analytics, Mixpanel, Amplitude) ## Core Use Cases ### Data Col","url":"../12-analytics-monitoring-web-analytics-01-functional-requirements/index.html"},{"title":"Step 2 → Define Non-Functional Requirements","track":"12-Analytics-Monitoring","text":"# Step 2 → Define Non-Functional Requirements ## Goal Define quality expectations for Mixpanel-like Service ## Performance Requirements ### Latency - **Ingestion (API):** < 50ms. (","url":"../12-analytics-monitoring-web-analytics-02-non-functional-requirements/index.html"},{"title":"Step 3 → Estimate Scale","track":"12-Analytics-Monitoring","text":"# Step 3 → Estimate Scale ## Goal Estimate capacity for a SaaS Analytics Platform ## Traffic Estimation ### Ingestion - **Daily Events:** 1 Billion. - **Peak TPS:** ~20,000 TPS (Av","url":"../12-analytics-monitoring-web-analytics-03-scale-estimation/index.html"},{"title":"Step 4 → High Level Design (HLD)","track":"12-Analytics-Monitoring","text":"# Step 4 → High Level Design (HLD) ## Goal System architecture for Event Ingestion and Query ## Architecture Diagram ``` ┌───────────────┐ │ Browser / Mobile SDK │ └───────▲───────","url":"../12-analytics-monitoring-web-analytics-04-high-level-design/index.html"},{"title":"Step 5 → Deep Dive Low Level Design (LLD)","track":"12-Analytics-Monitoring","text":"# Step 5 → Deep Dive Low Level Design (LLD) ## Goal Implementation details for Sessionization and Counting ## 1. Sessionization (The Hard Part) **Definition:** A \"Session\" ends aft","url":"../12-analytics-monitoring-web-analytics-05-low-level-design/index.html"},{"title":"Step 6 → Discuss Tradeoffs","track":"12-Analytics-Monitoring","text":"# Step 6 → Discuss Tradeoffs ## Goal Architectural decisions & alternatives for Web Analytics ## 1. Counting: Exact vs Approximate ### Option A: Exact (COUNT DISTINCT) **Pros:** Ac","url":"../12-analytics-monitoring-web-analytics-06-tradeoffs/index.html"},{"title":"System Design Interview Guide","track":"Overview","text":"# System Design Interview Guide Welcome to the System Design Interview repository. This guide is the standard interview framework, then a catalog of internet-scale product cases. E","url":"../readme/index.html"},{"title":"Internet-Scale Product System Design","track":"Overview","text":"# Internet-Scale Product System Design ## 📚 Overview This repository contains comprehensive system design documentation for **12 categories** of internet-scale products, organized","url":"../system-design-guide/index.html"}];</script>
+  <script src="../../assets/site.js"></script>
+</body>
+</html>
